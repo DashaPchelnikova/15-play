@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тренажёр ОГЭ №11 — Графики функций</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.0/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<style>
+  body { font-family: 'Inter', sans-serif; background: #0f172a; color: #e2e8f0; }
+  .fade-in { animation: fadeIn 0.4s ease-in; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .correct-flash { animation: correctFlash 0.8s ease; }
+  @keyframes correctFlash { 0% { box-shadow: 0 0 0 0 rgba(16,185,129,0.7); } 100% { box-shadow: 0 0 0 15px rgba(16,185,129,0); } }
+  .wrong-shake { animation: shake 0.4s ease; }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+  .tab-btn.active { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: white; box-shadow: 0 4px 15px rgba(99,102,241,0.4); }
+  .katex { font-size: 1.15em; }
+  .katex-display { margin: 0.5em 0; }
+  .scroll-hide::-webkit-scrollbar { display: none; }
+  .option-card { transition: all 0.2s; cursor: pointer; }
+  .option-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+  .option-card.selected { border-color: #6366f1; background: #1e1b4b; }
+  .graph-card { 
+    background: white; 
+    border-radius: 12px; 
+    padding: 12px; 
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .graph-card svg { 
+    max-width: 100%; 
+    height: auto;
+    display: block;
+  }
+  .hint-box { background: linear-gradient(135deg, #1e3a8a 0%, #312e81 100%); border-left: 4px solid #fbbf24; }
+  .success-box { background: linear-gradient(135deg, #064e3b 0%, #065f46 100%); border-left: 4px solid #10b981; }
+  .graphs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+  }
+  @media (max-width: 640px) {
+    .graphs-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body class="min-h-screen">
+
+<div class="max-w-6xl mx-auto px-4 py-6">
+  <header class="text-center mb-6">
+    <div class="inline-flex items-center gap-3 mb-2">
+      <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white text-2xl font-bold shadow-lg">📈</div>
+      <h1 class="text-3xl md:text-4xl font-bold bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">Тренажёр ОГЭ №11</h1>
+    </div>
+    <p class="text-slate-400">Графики функций — все типы заданий ФИПИ</p>
+  </header>
+
+  <div class="grid grid-cols-3 gap-3 mb-6 max-w-2xl mx-auto">
+    <div class="bg-slate-800 rounded-2xl p-4 shadow-sm border border-slate-700 text-center">
+      <div class="text-xs text-slate-400 uppercase tracking-wide">Решено</div>
+      <div id="statSolved" class="text-2xl font-bold text-slate-100">0</div>
+    </div>
+    <div class="bg-slate-800 rounded-2xl p-4 shadow-sm border border-slate-700 text-center">
+      <div class="text-xs text-slate-400 uppercase tracking-wide">Верно</div>
+      <div id="statCorrect" class="text-2xl font-bold text-emerald-400">0</div>
+    </div>
+    <div class="bg-slate-800 rounded-2xl p-4 shadow-sm border border-slate-700 text-center">
+      <div class="text-xs text-slate-400 uppercase tracking-wide">Точность</div>
+      <div id="statAccuracy" class="text-2xl font-bold text-indigo-400">0%</div>
+    </div>
+  </div>
+
+  <div class="mb-6">
+    <div class="flex flex-wrap gap-2 justify-center scroll-hide overflow-x-auto pb-2">
+      <button class="tab-btn active px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 border border-slate-700 transition-all whitespace-nowrap" data-cat="all">Все типы</button>
+      <button class="tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 border border-slate-700 transition-all hover:border-indigo-500 whitespace-nowrap" data-cat="linear">📉 Линейные</button>
+      <button class="tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 border border-slate-700 transition-all hover:border-indigo-500 whitespace-nowrap" data-cat="quadratic">📊 Квадратичные</button>
+      <button class="tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 border border-slate-700 transition-all hover:border-indigo-500 whitespace-nowrap" data-cat="mixed">🔀 Смешанные</button>
+    </div>
+  </div>
+
+  <div class="bg-slate-800 rounded-3xl shadow-xl border border-slate-700 overflow-hidden">
+    <div class="p-6 md:p-8">
+      <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+        <div class="flex items-center gap-2">
+          <span id="taskBadge" class="px-3 py-1 rounded-full bg-indigo-900/50 text-indigo-300 text-xs font-semibold">Задача</span>
+          <span id="taskType" class="text-xs text-slate-400"></span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="attemptsDisplay" class="text-xs text-amber-400"></span>
+          <button id="newTaskBtn" class="text-sm text-indigo-400 hover:text-indigo-300 font-medium flex items-center gap-1">
+            <span>↻</span> Пропустить
+          </button>
+        </div>
+      </div>
+
+      <div id="taskText" class="text-lg text-slate-200 leading-relaxed mb-6 fade-in"></div>
+
+      <div id="graphsContainer" class="mb-6 fade-in"></div>
+
+      <div id="optionsContainer" class="grid gap-3 mb-6 fade-in"></div>
+
+      <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+        <div class="flex-1 relative">
+          <input id="answerInput" type="text" placeholder="Ответ: три цифры (например, 312)" class="w-full px-5 py-3 rounded-xl border-2 border-slate-700 focus:border-indigo-500 focus:outline-none text-lg transition-colors bg-slate-900 text-slate-100">
+        </div>
+        <button id="checkBtn" class="px-6 py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-semibold shadow-md hover:shadow-lg transition-all">Проверить</button>
+      </div>
+
+      <div id="feedback" class="mt-5 hidden"></div>
+    </div>
+  </div>
+
+  <div class="mt-6 bg-slate-800 rounded-3xl shadow-sm border border-slate-700 p-6">
+    <button id="theoryToggle" class="w-full flex items-center justify-between text-left">
+      <span class="font-semibold text-slate-200">📘 Справочник</span>
+      <span id="theoryArrow" class="text-slate-400 transition-transform">▼</span>
+    </button>
+    <div id="theoryPanel" class="hidden mt-4 text-sm text-slate-300 leading-relaxed space-y-2">
+      <div class="grid md:grid-cols-2 gap-4">
+        <div class="bg-indigo-900/30 rounded-xl p-4 border border-indigo-900/50">
+          <div class="font-semibold text-indigo-300 mb-2">Линейная функция y = kx + b</div>
+          <div class="text-xs space-y-1">
+            <div><b>k</b> — наклон: k>0 ↗, k<0 ↘</div>
+            <div><b>b</b> — сдвиг по y: b>0 выше 0, b<0 ниже 0</div>
+          </div>
+        </div>
+        <div class="bg-purple-900/30 rounded-xl p-4 border border-purple-900/50">
+          <div class="font-semibold text-purple-300 mb-2">Квадратичная y = ax² + bx + c</div>
+          <div class="text-xs space-y-1">
+            <div><b>a</b> — направление: a>0 ∪, a<0 ∩</div>
+            <div><b>c</b> — пересечение с осью y</div>
+          </div>
+        </div>
+        <div class="bg-emerald-900/30 rounded-xl p-4 border border-emerald-900/50">
+          <div class="font-semibold text-emerald-300 mb-2">Гипербола y = k/x</div>
+          <div class="text-xs space-y-1">
+            <div>k>0 — I и III четверти</div>
+            <div>k<0 — II и IV четверти</div>
+          </div>
+        </div>
+        <div class="bg-amber-900/30 rounded-xl p-4 border border-amber-900/50">
+          <div class="font-semibold text-amber-300 mb-2">Парабола y = ax² и корень y = √x</div>
+          <div class="text-xs space-y-1">
+            <div>y = ax²: a>0 — вверх, a<0 — вниз</div>
+            <div>y = √x — только I четверть</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="text-center text-xs text-slate-500 mt-6 pb-4">Тренажёр для подготовки к ОГЭ по математике, задание №11 (банк ФИПИ)</footer>
+</div>
+
+<script>
+const state = { currentTask: null, solved: 0, correct: 0, category: 'all', currentAttempts: 0, autoNextTimer: null };
+const rand = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+
+function renderMath(latex, displayMode = true) {
+  try { return katex.renderToString(latex, { displayMode, throwOnError: false }); } catch(e) { return latex; }
+}
+
+// ============ IMPROVED GRAPH DRAWING ============
+function createCoordinateSystem(W, H) {
+  const cx = W/2, cy = H/2, scale = Math.min(W, H) / 8;
+  let s = '';
+  s += `<rect width="${W}" height="${H}" fill="white" rx="8"/>`;
+  for (let i = -3; i <= 3; i++) {
+    if (i !== 0) {
+      s += `<line x1="${cx + i*scale}" y1="0" x2="${cx + i*scale}" y2="${H}" stroke="#e5e7eb" stroke-width="0.5"/>`;
+      s += `<line x1="0" y1="${cy + i*scale}" x2="${W}" y2="${cy + i*scale}" stroke="#e5e7eb" stroke-width="0.5"/>`;
+    }
+  }
+  s += `<line x1="0" y1="${cy}" x2="${W}" y2="${cy}" stroke="#1f2937" stroke-width="1.5"/>`;
+  s += `<line x1="${cx}" y1="0" x2="${cx}" y2="${H}" stroke="#1f2937" stroke-width="1.5"/>`;
+  s += `<polygon points="${W-8},${cy-4} ${W},${cy} ${W-8},${cy+4}" fill="#1f2937"/>`;
+  s += `<polygon points="${cx-4},8 ${cx},0 ${cx+4},8" fill="#1f2937"/>`;
+  s += `<text x="${W-12}" y="${cy-10}" font-size="13" font-weight="600" fill="#1f2937" font-style="italic">x</text>`;
+  s += `<text x="${cx+10}" y="14" font-size="13" font-weight="600" fill="#1f2937" font-style="italic">y</text>`;
+  s += `<text x="${cx+6}" y="${cy+14}" font-size="11" fill="#1f2937">0</text>`;
+  for (let i = -2; i <= 2; i++) {
+    if (i !== 0) {
+      s += `<line x1="${cx + i*scale}" y1="${cy-3}" x2="${cx + i*scale}" y2="${cy+3}" stroke="#1f2937" stroke-width="1"/>`;
+      s += `<text x="${cx + i*scale}" y="${cy+14}" font-size="10" fill="#374151" text-anchor="middle">${i}</text>`;
+      s += `<line x1="${cx-3}" y1="${cy - i*scale}" x2="${cx+3}" y2="${cy - i*scale}" stroke="#1f2937" stroke-width="1"/>`;
+      s += `<text x="${cx-10}" y="${cy - i*scale + 3}" font-size="10" fill="#374151" text-anchor="end">${i}</text>`;
+    }
+  }
+  return { s, cx, cy, scale };
+}
+
+function drawLinearGraph(k, b, W, H, label) {
+  const { s: base, cx, cy, scale } = createCoordinateSystem(W, H);
+  let s = base;
+  const x1 = -4, y1 = k*x1 + b;
+  const x2 = 4, y2 = k*x2 + b;
+  const px1 = cx + x1*scale, py1 = cy - y1*scale;
+  const px2 = cx + x2*scale, py2 = cy - y2*scale;
+  s += `<line x1="${px1}" y1="${py1}" x2="${px2}" y2="${py2}" stroke="#6366f1" stroke-width="2.5" stroke-linecap="round"/>`;
+  if (Math.abs(b) <= 3) s += `<circle cx="${cx}" cy="${cy - b*scale}" r="3" fill="#6366f1"/>`;
+  if (label) s += `<text x="12" y="20" font-size="13" font-weight="700" fill="#6366f1">${label}</text>`;
+  s += `</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">` + s.replace('</svg>', '');
+}
+
+function drawQuadraticGraph(a, b, c, W, H, label) {
+  const { s: base, cx, cy, scale } = createCoordinateSystem(W, H);
+  let s = base;
+  let path = '';
+  let started = false;
+  for (let px = 0; px <= W; px += 1) {
+    const x = (px - cx) / scale;
+    const y = a*x*x + b*x + c;
+    const py = cy - y*scale;
+    if (py >= -20 && py <= H+20) {
+      path += (started ? ' L ' : 'M ') + px.toFixed(1) + ' ' + py.toFixed(1);
+      started = true;
+    } else { started = false; }
+  }
+  s += `<path d="${path}" fill="none" stroke="#8b5cf6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const vx = -b/(2*a);
+  const vy = a*vx*vx + b*vx + c;
+  if (Math.abs(vx) <= 3.5 && Math.abs(vy) <= 3.5) s += `<circle cx="${cx + vx*scale}" cy="${cy - vy*scale}" r="3" fill="#8b5cf6"/>`;
+  if (Math.abs(c) <= 3) s += `<circle cx="${cx}" cy="${cy - c*scale}" r="3" fill="#8b5cf6"/>`;
+  if (label) s += `<text x="12" y="20" font-size="13" font-weight="700" fill="#8b5cf6">${label}</text>`;
+  s += `</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">` + s.replace('</svg>', '');
+}
+
+function drawHyperbolaGraph(k, W, H, label) {
+  const { s: base, cx, cy, scale } = createCoordinateSystem(W, H);
+  let s = base;
+  let path1 = '', path2 = '';
+  let started1 = false, started2 = false;
+  for (let px = 1; px <= W-1; px += 1) {
+    const x = (px - cx) / scale;
+    if (Math.abs(x) < 0.05) continue;
+    const y = k / x;
+    const py = cy - y*scale;
+    if (py > -20 && py < H+20) {
+      if (x > 0) { path1 += (started1 ? ' L ' : 'M ') + px.toFixed(1) + ' ' + py.toFixed(1); started1 = true; }
+      else { path2 += (started2 ? ' L ' : 'M ') + px.toFixed(1) + ' ' + py.toFixed(1); started2 = true; }
+    } else { if (x > 0) started1 = false; else started2 = false; }
+  }
+  s += `<path d="${path1}" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round"/>`;
+  s += `<path d="${path2}" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round"/>`;
+  if (label) s += `<text x="12" y="20" font-size="13" font-weight="700" fill="#10b981">${label}</text>`;
+  s += `</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">` + s.replace('</svg>', '');
+}
+
+function drawParabolaSimple(a, W, H, label) {
+  return drawQuadraticGraph(a, 0, 0, W, H, label);
+}
+
+function drawSqrtGraph(W, H, label) {
+  const { s: base, cx, cy, scale } = createCoordinateSystem(W, H);
+  let s = base;
+  let path = '';
+  let started = false;
+  for (let px = cx; px <= W; px += 1) {
+    const x = (px - cx) / scale;
+    if (x < 0) continue;
+    const y = Math.sqrt(x);
+    const py = cy - y*scale;
+    if (py >= -20 && py <= H+20) {
+      path += (started ? ' L ' : 'M ') + px.toFixed(1) + ' ' + py.toFixed(1);
+      started = true;
+    } else { started = false; }
+  }
+  s += `<path d="${path}" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>`;
+  s += `<circle cx="${cx}" cy="${cy}" r="3" fill="#f59e0b"/>`;
+  if (label) s += `<text x="12" y="20" font-size="13" font-weight="700" fill="#f59e0b">${label}</text>`;
+  s += `</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">` + s.replace('</svg>', '');
+}
+
+// ============ TASK DATABASE ============
+const taskDatabase = {
+  linear: [
+    { type: 1, typeName: 'Тип 1: Знаки k и b',
+      text: 'На рисунках изображены графики функций вида y = kx + b. Установите соответствие между знаками коэффициентов k и b и графиками функций.',
+      graphs: [
+        { draw: () => drawLinearGraph(-1, 1, 200, 200, '1)') },
+        { draw: () => drawLinearGraph(1, -1, 200, 200, '2)') },
+        { draw: () => drawLinearGraph(-1, -1, 200, 200, '3)') }
+      ],
+      options: [
+        { letter: 'А', k: 'k<0', b: 'b<0' },
+        { letter: 'Б', k: 'k<0', b: 'b>0' },
+        { letter: 'В', k: 'k>0', b: 'b<0' }
+      ], answer: '213' },
+    { type: 1, typeName: 'Тип 1: Знаки k и b',
+      text: 'На рисунках изображены графики функций вида y = kx + b. Установите соответствие между знаками коэффициентов k и b и графиками функций.',
+      graphs: [
+        { draw: () => drawLinearGraph(1, 1, 200, 200, '1)') },
+        { draw: () => drawLinearGraph(-1, 1, 200, 200, '2)') },
+        { draw: () => drawLinearGraph(1, -1, 200, 200, '3)') }
+      ],
+      options: [
+        { letter: 'А', k: 'k<0', b: 'b<0' },
+        { letter: 'Б', k: 'k<0', b: 'b>0' },
+        { letter: 'В', k: 'k>0', b: 'b<0' }
+      ], answer: '213' },
+    { type: 1, typeName: 'Тип 1: Знаки k и b',
+      text: 'На рисунках изображены графики функций вида y = kx + b. Установите соответствие между знаками коэффициентов k и b и графиками функций.',
+      graphs: [
+        { draw: () => drawLinearGraph(-1, -1, 200, 200, '1)') },
+        { draw: () => drawLinearGraph(-1, 1, 200, 200, '2)') },
+        { draw: () => drawLinearGraph(1, -1, 200, 200, '3)') }
+      ],
+      options: [
+        { letter: 'А', k: 'k<0', b: 'b<0' },
+        { letter: 'Б', k: 'k<0', b: 'b>0' },
+        { letter: 'В', k: 'k>0', b: 'b<0' }
+      ], answer: '123' },
+    { type: 1, typeName: 'Тип 1: Знаки k и b',
+      text: 'На рисунках изображены графики функций вида y = kx + b. Установите соответствие между знаками коэффициентов k и b и графиками функций.',
+      graphs: [
+        { draw: () => drawLinearGraph(1, -1, 200, 200, '1)') },
+        { draw: () => drawLinearGraph(1, 1, 200, 200, '2)') },
+        { draw: () => drawLinearGraph(-1, -1, 200, 200, '3)') }
+      ],
+      options: [
+        { letter: 'А', k: 'k>0', b: 'b<0' },
+        { letter: 'Б', k: 'k>0', b: 'b>0' },
+        { letter: 'В', k: 'k<0', b: 'b<0' }
+      ], answer: '123' },
+    { type: 1, typeName: 'Тип 1: Знаки k и b',
+      text: 'На рисунках изображены графики функций вида y = kx + b. Установите соответствие между знаками коэффициентов k и b и графиками функций.',
+      graphs: [
+        { draw: () => drawLinearGraph(1, 1, 200, 200, '1)') },
+        { draw: () => drawLinearGraph(-1, 1, 200, 200, '2)') },
+        { draw: () => drawLinearGraph(-1, -1, 200, 200, '3)') }
+      ],
+      options: [
+        { letter: 'А', k: 'k>0', b: 'b>0' },
+        { letter: 'Б', k: 'k<0', b: 'b>0' },
+        { letter: 'В', k: 'k<0', b: 'b<0' }
+      ], answer: '123' },
+    { type: 2, typeName: 'Тип 2: Графики → знаки',
+      text: 'На рисунках изображены графики функций вида y = kx + b. Установите соответствие между графиками функций и знаками коэффициентов k и b.',
+      graphs: [
+        { draw: () => drawLinearGraph(-1, 1, 200, 200, 'А)') },
+        { draw: () => drawLinearGraph(1, -1, 200, 200, 'Б)') },
+        { draw: () => drawLinearGraph(-1, -1, 200, 200, 'В)') }
+      ],
+      options: [
+        { letter: '1', k: 'k<0', b: 'b<0' },
+        { letter: '2', k: 'k>0', b: 'b>0' },
+        { letter: '3', k: 'k<0', b: 'b>0' }
+      ], answer: '312' },
+    { type: 2, typeName: 'Тип 2: Графики → знаки',
+      text: 'На рисунках изображены графики функций вида y = kx + b. Установите соответствие между графиками функций и знаками коэффициентов k и b.',
+      graphs: [
+        { draw: () => drawLinearGraph(1, 1, 200, 200, 'А)') },
+        { draw: () => drawLinearGraph(-1, 1, 200, 200, 'Б)') },
+        { draw: () => drawLinearGraph(1, -1, 200, 200, 'В)') }
+      ],
+      options: [
+        { letter: '1', k: 'k<0', b: 'b<0' },
+        { letter: '2', k: 'k<0', b: 'b>0' },
+        { letter: '3', k: 'k>0', b: 'b>0' }
+      ], answer: '321' },
+    { type: 3, typeName: 'Тип 3: Графики и формулы',
+      text: 'Установите соответствие между графиками функций и формулами, которые их задают.',
+      graphs: [
+        { draw: () => drawLinearGraph(2, 4, 200, 200, 'А)') },
+        { draw: () => drawLinearGraph(-2, -4, 200, 200, 'Б)') },
+        { draw: () => drawLinearGraph(-2, 4, 200, 200, 'В)') }
+      ],
+      options: [
+        { letter: '1', formula: 'y=2x+4' },
+        { letter: '2', formula: 'y=-2x-4' },
+        { letter: '3', formula: 'y=-2x+4' }
+      ], answer: '123' },
+    { type: 3, typeName: 'Тип 3: Графики и формулы',
+      text: 'Установите соответствие между графиками функций и формулами, которые их задают.',
+      graphs: [
+        { draw: () => drawLinearGraph(-3, 3, 200, 200, 'А)') },
+        { draw: () => drawLinearGraph(3, 0, 200, 200, 'Б)') },
+        { draw: () => drawLinearGraph(3, -3, 200, 200, 'В)') }
+      ],
+      options: [
+        { letter: '1', formula: 'y=-3x+3' },
+        { letter: '2', formula: 'y=3x' },
+        { letter: '3', formula: 'y=3x-3' }
+      ], answer: '123' },
+    { type: 5, typeName: 'Тип 5: Функции и графики',
+      text: 'Установите соответствие между функциями и их графиками.',
+      options: [
+        { letter: 'А', formula: 'y=\\frac{1}{2}x+3' },
+        { letter: 'Б', formula: 'y=-\\frac{1}{2}x+3' },
+        { letter: 'В', formula: 'y=\\frac{1}{2}x-3' }
+      ],
+      graphs: [
+        { draw: () => drawLinearGraph(0.5, 3, 200, 200, '1)') },
+        { draw: () => drawLinearGraph(-0.5, 3, 200, 200, '2)') },
+        { draw: () => drawLinearGraph(0.5, -3, 200, 200, '3)') }
+      ], answer: '123' },
+    { type: 5, typeName: 'Тип 5: Функции и графики',
+      text: 'Установите соответствие между функциями и их графиками.',
+      options: [
+        { letter: 'А', formula: 'y=-2x+4' },
+        { letter: 'Б', formula: 'y=2x-4' },
+        { letter: 'В', formula: 'y=2x+4' }
+      ],
+      graphs: [
+        { draw: () => drawLinearGraph(-2, 4, 200, 200, '1)') },
+        { draw: () => drawLinearGraph(2, -4, 200, 200, '2)') },
+        { draw: () => drawLinearGraph(2, 4, 200, 200, '3)') }
+      ], answer: '123' }
+  ],
+  quadratic: [
+    { type: 6, typeName: 'Тип 6: Знаки a и c',
+      text: 'На рисунках изображены графики функций вида y = ax² + bx + c. Установите соответствие между знаками коэффициентов a и c и графиками функций.',
+      graphs: [
+        { draw: () => drawQuadraticGraph(1, 0, 1, 200, 200, '1)') },
+        { draw: () => drawQuadraticGraph(-1, 0, 1, 200, 200, '2)') },
+        { draw: () => drawQuadraticGraph(1, 0, -1, 200, 200, '3)') }
+      ],
+      options: [
+        { letter: 'А', a: 'a<0', c: 'c>0' },
+        { letter: 'Б', a: 'a>0', c: 'c>0' },
+        { letter: 'В', a: 'a>0', c: 'c<0' }
+      ], answer: '213' },
+    { type: 6, typeName: 'Тип 6: Знаки a и c',
+      text: 'На рисунках изображены графики функций вида y = ax² + bx + c. Установите соответствие между знаками коэффициентов a и c и графиками функций.',
+      graphs: [
+        { draw: () => drawQuadraticGraph(1, 0, -1, 200, 200, '1)') },
+        { draw: () => drawQuadraticGraph(1, 0, 1, 200, 200, '2)') },
+        { draw: () => drawQuadraticGraph(-1, 0, 1, 200, 200, '3)') }
+      ],
+      options: [
+        { letter: 'А', a: 'a>0', c: 'c<0' },
+        { letter: 'Б', a: 'a<0', c: 'c>0' },
+        { letter: 'В', a: 'a>0', c: 'c>0' }
+      ], answer: '132' },
+    { type: 7, typeName: 'Тип 7: Графики → знаки a и c',
+      text: 'На рисунках изображены графики функций вида y = ax² + bx + c. Установите соответствие между графиками функций и знаками коэффициентов a и c.',
+      graphs: [
+        { draw: () => drawQuadraticGraph(1, 0, -1, 200, 200, 'А)') },
+        { draw: () => drawQuadraticGraph(-1, 0, 1, 200, 200, 'Б)') },
+        { draw: () => drawQuadraticGraph(1, 0, 1, 200, 200, 'В)') }
+      ],
+      options: [
+        { letter: '1', a: 'a>0', c: 'c<0' },
+        { letter: '2', a: 'a<0', c: 'c>0' },
+        { letter: '3', a: 'a>0', c: 'c>0' }
+      ], answer: '123' },
+    { type: 7, typeName: 'Тип 7: Графики → знаки a и c',
+      text: 'На рисунках изображены графики функций вида y = ax² + bx + c. Установите соответствие между графиками функций и знаками коэффициентов a и c.',
+      graphs: [
+        { draw: () => drawQuadraticGraph(-1, 0, 1, 200, 200, 'А)') },
+        { draw: () => drawQuadraticGraph(1, 0, -1, 200, 200, 'Б)') },
+        { draw: () => drawQuadraticGraph(1, 0, 1, 200, 200, 'В)') }
+      ],
+      options: [
+        { letter: '1', a: 'a<0', c: 'c>0' },
+        { letter: '2', a: 'a>0', c: 'c<0' },
+        { letter: '3', a: 'a>0', c: 'c>0' }
+      ], answer: '123' }
+  ],
+  mixed: [
+    { type: 8, typeName: 'Тип 8: Смешанные (функции → графики)',
+      text: 'Установите соответствие между функциями и их графиками.',
+      options: [
+        { letter: 'А', formula: 'y=-3x^2+9x-4' },
+        { letter: 'Б', formula: 'y=-\\frac{6}{x}' },
+        { letter: 'В', formula: 'y=\\frac{2}{3}x-5' }
+      ],
+      graphs: [
+        { draw: () => drawLinearGraph(2/3, -5, 200, 200, '1)') },
+        { draw: () => drawHyperbolaGraph(-6, 200, 200, '2)') },
+        { draw: () => drawQuadraticGraph(-3, 9, -4, 200, 200, '3)') }
+      ], answer: '321' },
+    { type: 8, typeName: 'Тип 8: Смешанные (функции → графики)',
+      text: 'Установите соответствие между функциями и их графиками.',
+      options: [
+        { letter: 'А', formula: 'y=\\frac{1}{3}x+2' },
+        { letter: 'Б', formula: 'y=-4x^2+20x-22' },
+        { letter: 'В', formula: 'y=\\frac{1}{x}' }
+      ],
+      graphs: [
+        { draw: () => drawLinearGraph(1/3, 2, 200, 200, '1)') },
+        { draw: () => drawQuadraticGraph(-4, 20, -22, 200, 200, '2)') },
+        { draw: () => drawHyperbolaGraph(1, 200, 200, '3)') }
+      ], answer: '123' },
+    { type: 8, typeName: 'Тип 8: Смешанные (функции → графики)',
+      text: 'Установите соответствие между функциями и их графиками.',
+      options: [
+        { letter: 'А', formula: 'y=-2x^2+2x+3' },
+        { letter: 'Б', formula: 'y=-\\frac{3}{x}' },
+        { letter: 'В', formula: 'y=\\frac{5}{3}x-1' }
+      ],
+      graphs: [
+        { draw: () => drawLinearGraph(5/3, -1, 200, 200, '1)') },
+        { draw: () => drawHyperbolaGraph(-3, 200, 200, '2)') },
+        { draw: () => drawQuadraticGraph(-2, 2, 3, 200, 200, '3)') }
+      ], answer: '321' },
+    { type: 9, typeName: 'Тип 9: Смешанные (графики → формулы)',
+      text: 'Установите соответствие между графиками функций и формулами, которые их задают.',
+      graphs: [
+        { draw: () => drawHyperbolaGraph(-6, 200, 200, 'А)') },
+        { draw: () => drawParabolaSimple(-0.5, 200, 200, 'Б)') },
+        { draw: () => drawLinearGraph(0.5, -2, 200, 200, 'В)') }
+      ],
+      options: [
+        { letter: '1', formula: 'y=-\\frac{6}{x}' },
+        { letter: '2', formula: 'y=-\\frac{1}{2}x^2' },
+        { letter: '3', formula: 'y=\\frac{1}{2}x-2' }
+      ], answer: '123' },
+    { type: 9, typeName: 'Тип 9: Смешанные (графики → формулы)',
+      text: 'Установите соответствие между графиками функций и формулами, которые их задают.',
+      graphs: [
+        { draw: () => drawHyperbolaGraph(1, 200, 200, 'А)') },
+        { draw: () => drawParabolaSimple(-1, 200, 200, 'Б)') },
+        { draw: () => drawLinearGraph(0.5, 0, 200, 200, 'В)') }
+      ],
+      options: [
+        { letter: '1', formula: 'y=\\frac{1}{x}' },
+        { letter: '2', formula: 'y=-x^2-2' },
+        { letter: '3', formula: 'y=\\frac{1}{2}x' }
+      ], answer: '123' },
+    { type: 9, typeName: 'Тип 9: Смешанные (графики → формулы)',
+      text: 'Установите соответствие между графиками функций и формулами, которые их задают.',
+      graphs: [
+        { draw: () => drawParabolaSimple(1, 200, 200, 'А)') },
+        { draw: () => drawLinearGraph(2, 0, 200, 200, 'Б)') },
+        { draw: () => drawHyperbolaGraph(2, 200, 200, 'В)') }
+      ],
+      options: [
+        { letter: '1', formula: 'y=\\frac{2}{x}' },
+        { letter: '2', formula: 'y=2x' },
+        { letter: '3', formula: 'y=x^2' }
+      ], answer: '321' },
+    { type: 9, typeName: 'Тип 9: Смешанные (графики → формулы)',
+      text: 'Установите соответствие между графиками функций и формулами, которые их задают.',
+      graphs: [
+        { draw: () => drawLinearGraph(0.5, 0, 200, 200, 'А)') },
+        { draw: () => drawParabolaSimple(-1, 200, 200, 'Б)') },
+        { draw: () => drawSqrtGraph(200, 200, 'В)') }
+      ],
+      options: [
+        { letter: '1', formula: 'y=\\frac{1}{2}x' },
+        { letter: '2', formula: 'y=-x^2-2' },
+        { letter: '3', formula: 'y=\\sqrt{x}' }
+      ], answer: '123' },
+    { type: 9, typeName: 'Тип 9: Смешанные (графики → формулы)',
+      text: 'Установите соответствие между графиками функций и формулами, которые их задают.',
+      graphs: [
+        { draw: () => drawSqrtGraph(200, 200, 'А)') },
+        { draw: () => drawLinearGraph(-1, 2, 200, 200, 'Б)') },
+        { draw: () => drawParabolaSimple(1, 200, 200, 'В)') }
+      ],
+      options: [
+        { letter: '1', formula: 'y=\\sqrt{x}' },
+        { letter: '2', formula: 'y=-x+2' },
+        { letter: '3', formula: 'y=x^2' }
+      ], answer: '123' }
+  ]
+};
+
+function getTaskPool() {
+  if (state.category === 'all') {
+    return [...taskDatabase.linear, ...taskDatabase.quadratic, ...taskDatabase.mixed];
+  }
+  return taskDatabase[state.category] || [];
+}
+
+function renderTask() {
+  if (state.autoNextTimer) {
+    clearTimeout(state.autoNextTimer);
+    state.autoNextTimer = null;
+  }
+  
+  const pool = getTaskPool();
+  const task = pool[rand(0, pool.length - 1)];
+  state.currentTask = task;
+  state.currentAttempts = 0;
+
+  document.getElementById('taskBadge').textContent = `Задача типа ${task.type}`;
+  document.getElementById('taskType').textContent = task.typeName;
+  document.getElementById('attemptsDisplay').textContent = '';
+
+  let html = `<div class="text-slate-300">${task.text}</div>`;
+  if (task.options && task.options[0].formula) {
+    html += '<div class="mt-3 grid grid-cols-1 md:grid-cols-3 gap-2">';
+    task.options.forEach(opt => {
+      html += `<div class="bg-slate-900 rounded-lg p-2 text-center text-sm border border-slate-700"><b>${opt.letter})</b> ${renderMath(opt.formula, false)}</div>`;
+    });
+    html += '</div>';
+  }
+  document.getElementById('taskText').innerHTML = html;
+
+  const graphsHtml = task.graphs.map(g => `<div class="graph-card">${g.draw()}</div>`).join('');
+  document.getElementById('graphsContainer').innerHTML = `<div class="graphs-grid">${graphsHtml}</div>`;
+
+  const optsHtml = task.options ? task.options.map((opt, i) => {
+    let content = `<b>${opt.letter})</b> `;
+    if (opt.k !== undefined) content += `${opt.k}, ${opt.b}`;
+    else if (opt.a !== undefined) content += `${opt.a}, ${opt.c}`;
+    else if (opt.formula) content += renderMath(opt.formula, false);
+    return `<div class="option-card bg-slate-900 border-2 border-slate-700 rounded-lg p-3 text-center text-sm" data-idx="${i+1}">${content}</div>`;
+  }).join('') : '';
+  document.getElementById('optionsContainer').innerHTML = optsHtml;
+
+  document.querySelectorAll('.option-card').forEach(card => {
+    card.addEventListener('click', () => {
+      document.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      document.getElementById('answerInput').value = card.dataset.idx;
+    });
+  });
+
+  document.getElementById('answerInput').value = '';
+  document.getElementById('answerInput').disabled = false;
+  document.getElementById('checkBtn').disabled = false;
+  document.getElementById('feedback').classList.add('hidden');
+  document.getElementById('answerInput').focus();
+
+  document.getElementById('taskText').classList.remove('fade-in');
+  void document.getElementById('taskText').offsetWidth;
+  document.getElementById('taskText').classList.add('fade-in');
+}
+
+function checkAnswer() {
+  const input = document.getElementById('answerInput').value.trim();
+  const task = state.currentTask;
+
+  if (!input || !/^[1-4]$/.test(input)) {
+    showFeedback('⚠️ Введите номер варианта (1, 2, 3 или 4)', 'warning');
+    return;
+  }
+
+  state.currentAttempts++;
+  state.solved++;
+  const userAnswer = parseInt(input);
+  const isCorrect = userAnswer === task.answer;
+
+  if (isCorrect) {
+    state.correct++;
+  }
+
+  updateStats();
+
+  const feedbackEl = document.getElementById('feedback');
+  feedbackEl.classList.remove('hidden');
+
+  if (isCorrect) {
+    document.getElementById('answerInput').disabled = true;
+    document.getElementById('checkBtn').disabled = true;
+    document.getElementById('attemptsDisplay').textContent = '';
+
+    let attemptsText = state.currentAttempts === 1
+      ? 'с первой попытки! 🎉'
+      : `со ${state.currentAttempts}-й попытки`;
+
+    feedbackEl.innerHTML = `
+      <div class="success-box rounded-2xl p-4 fade-in correct-flash">
+        <div class="flex items-center gap-2 mb-2">
+          <span class="text-2xl">✅</span>
+          <span class="font-semibold text-emerald-300">Верно! Ответ: ${task.answer} (${attemptsText})</span>
+        </div>
+        <div class="text-sm text-slate-300 mt-2">⏳ Переход к следующей задаче...</div>
+      </div>
+    `;
+
+    document.getElementById('answerInput').classList.add('correct-flash');
+    setTimeout(() => document.getElementById('answerInput').classList.remove('correct-flash'), 800);
+
+    state.autoNextTimer = setTimeout(() => {
+      renderTask();
+    }, 2500);
+
+  } else {
+    const attemptsText = state.currentAttempts === 1 ? '1-я попытка' : `${state.currentAttempts}-я попытка`;
+    document.getElementById('attemptsDisplay').textContent = `⚠️ Попыток: ${state.currentAttempts}`;
+
+    let hint = '';
+    if (task.type <= 2) {
+      hint = '<b>Подсказка:</b> k>0 — прямая идёт вверх, k<0 — вниз; b>0 — пересечение выше 0, b<0 — ниже.';
+    } else if (task.type <= 7) {
+      hint = '<b>Подсказка:</b> a>0 — парабола ветвями вверх, a<0 — вниз; c — точка пересечения с осью y.';
+    } else {
+      hint = '<b>Подсказка:</b> Определите тип каждого графика (прямая/парабола/гипербола/корень) и сопоставьте с формулой.';
+    }
+
+    feedbackEl.innerHTML = `
+      <div class="hint-box rounded-2xl p-4 fade-in wrong-shake">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="text-2xl">🤔</span>
+          <span class="font-semibold text-amber-300">Не совсем так. Попробуйте ещё раз!</span>
+        </div>
+        <div class="text-xs text-amber-200/70 mb-2">${attemptsText}</div>
+        <div class="text-sm text-slate-200">
+          <div class="font-semibold text-amber-300 mb-1">💡 Подсказка:</div>
+          <div>${hint}</div>
+        </div>
+        <div class="mt-3 text-xs text-slate-400">
+          💬 Введите новый ответ и нажмите «Проверить»
+        </div>
+      </div>
+    `;
+
+    document.getElementById('answerInput').classList.add('wrong-shake');
+    setTimeout(() => document.getElementById('answerInput').classList.remove('wrong-shake'), 400);
+    document.getElementById('answerInput').value = '';
+    document.getElementById('answerInput').focus();
+  }
+}
+
+function showFeedback(msg, type) {
+  const feedbackEl = document.getElementById('feedback');
+  feedbackEl.classList.remove('hidden');
+  const colors = { warning: 'bg-amber-900/30 border-amber-600 text-amber-300' };
+  feedbackEl.innerHTML = `<div class="${colors[type]} border-2 rounded-2xl p-4 fade-in">${msg}</div>`;
+}
+
+function updateStats() {
+  document.getElementById('statSolved').textContent = state.solved;
+  document.getElementById('statCorrect').textContent = state.correct;
+  const acc = state.solved === 0 ? 0 : Math.round(state.correct / state.solved * 100);
+  document.getElementById('statAccuracy').textContent = acc + '%';
+}
+
+document.getElementById('checkBtn').addEventListener('click', checkAnswer);
+document.getElementById('answerInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') checkAnswer();
+});
+document.getElementById('newTaskBtn').addEventListener('click', renderTask);
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.category = btn.dataset.cat;
+    renderTask();
+  });
+});
+
+document.getElementById('theoryToggle').addEventListener('click', () => {
+  const panel = document.getElementById('theoryPanel');
+  const arrow = document.getElementById('theoryArrow');
+  panel.classList.toggle('hidden');
+  arrow.style.transform = panel.classList.contains('hidden') ? '' : 'rotate(180deg)';
+});
+
+renderTask();
+</script>
+</body>
+</html>
