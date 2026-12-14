@@ -1,844 +1,898 @@
-```html
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Рабочий лист — ОГЭ №15: Углы, Тригонометрия, Средняя линия</title>
+<title>🎮 Геометрия: Битва за ОГЭ №15</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.0/index.css">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+  body { font-family: 'Inter', sans-serif; }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+  @keyframes pulse-heart { 0%,100% { transform: scale(1); } 50% { transform: scale(1.2); } }
+  @keyframes slideIn { from { opacity: 0; transform: translateX(50px); } to { opacity: 1; transform: translateX(0); } }
+  @keyframes popIn { 0% { transform: scale(0); opacity: 0; } 60% { transform: scale(1.2); } 100% { transform: scale(1); opacity: 1; } }
+  @keyframes confetti { 0% { transform: translateY(-100vh) rotate(0deg); } 100% { transform: translateY(100vh) rotate(720deg); } }
+  @keyframes glow { 0%,100% { box-shadow: 0 0 20px rgba(99,102,241,0.5); } 50% { box-shadow: 0 0 40px rgba(99,102,241,0.8); } }
+  @keyframes heart-break { 0% { transform: scale(1); } 50% { transform: scale(1.3) rotate(15deg); filter: grayscale(1); } 100% { transform: scale(1); filter: grayscale(1); opacity: 0.3; } }
   
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+  .float { animation: float 3s ease-in-out infinite; }
+  .shake { animation: shake 0.4s ease; }
+  .pulse-heart { animation: pulse-heart 0.5s ease; }
+  .slide-in { animation: slideIn 0.5s ease; }
+  .pop-in { animation: popIn 0.5s ease; }
+  .glow { animation: glow 2s ease-in-out infinite; }
+  .heart-break { animation: heart-break 0.8s ease forwards; }
   
-  body {
-    font-family: 'Inter', sans-serif;
-    background: #f5f5f5;
-    padding: 20px;
-    color: #1e293b;
-  }
+  .level-card { transition: all 0.3s; }
+  .level-card:hover { transform: translateY(-5px); }
+  .level-card.locked { opacity: 0.4; filter: grayscale(1); }
+  .level-card.completed { border-color: #10b981; background: linear-gradient(135deg, #ecfdf5, #d1fae5); }
+  .level-card.current { border-color: #6366f1; background: linear-gradient(135deg, #eef2ff, #e0e7ff); animation: glow 2s ease-in-out infinite; }
   
-  .worksheet {
-    max-width: 210mm;
-    margin: 0 auto;
-    background: white;
-    padding: 30px;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
-  }
+  .xp-bar { transition: width 0.5s ease; }
+  .heart { transition: all 0.3s; }
   
-  @media print {
-    body { background: white; padding: 0; }
-    .worksheet { box-shadow: none; padding: 15mm; }
-    .no-print { display: none !important; }
-    .page-break { page-break-before: always; }
-  }
+  .confetti-piece { position: fixed; width: 10px; height: 10px; top: -10px; animation: confetti 3s linear forwards; }
   
-  .header {
-    border-bottom: 3px solid #6366f1;
-    padding-bottom: 15px;
-    margin-bottom: 25px;
-  }
+  .bg-game { background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4c1d95 100%); min-height: 100vh; }
   
-  .header h1 {
-    font-size: 24px;
-    font-weight: 700;
-    color: #1e293b;
-    margin-bottom: 5px;
-  }
+  .btn-game { background: linear-gradient(135deg, #6366f1, #8b5cf6); box-shadow: 0 4px 15px rgba(99,102,241,0.4); transition: all 0.2s; }
+  .btn-game:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(99,102,241,0.6); }
+  .btn-game:active { transform: translateY(0); }
   
-  .header .subtitle {
-    font-size: 14px;
-    color: #64748b;
-    margin-bottom: 15px;
-  }
+  .task-card { background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); }
   
-  .student-info {
-    display: grid;
-    grid-template-columns: 2fr 1fr 1fr;
-    gap: 15px;
-    margin-top: 15px;
-  }
+  .star { color: #fbbf24; }
+  .star-empty { color: #cbd5e1; }
   
-  .info-field {
-    display: flex;
-    flex-direction: column;
-  }
+  input.answer-input:focus { outline: none; border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,0.2); }
+  input.answer-input.correct-input { background: #d1fae5; border-color: #10b981; }
+  input.answer-input.wrong-input { background: #fee2e2; border-color: #ef4444; }
   
-  .info-field label {
-    font-size: 11px;
-    text-transform: uppercase;
-    color: #64748b;
-    margin-bottom: 5px;
-    font-weight: 600;
-  }
+  .hidden-screen { display: none !important; }
   
-  .info-field input {
-    border: none;
-    border-bottom: 2px solid #cbd5e1;
-    padding: 5px 0;
-    font-size: 14px;
-    font-family: inherit;
-    background: transparent;
-  }
-  
-  .info-field input:focus {
-    outline: none;
-    border-bottom-color: #6366f1;
-  }
-  
-  .section {
-    margin-bottom: 30px;
-  }
-  
-  .section-title {
-    font-size: 18px;
-    font-weight: 700;
-    color: #6366f1;
-    margin-bottom: 15px;
-    padding-bottom: 8px;
-    border-bottom: 2px solid #e2e8f0;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  
-  .section-title .icon {
-    font-size: 22px;
-  }
-  
-  .theory-box {
-    background: #f8fafc;
-    border-left: 4px solid #6366f1;
-    padding: 15px;
-    margin-bottom: 20px;
-    border-radius: 0 8px 8px 0;
-  }
-  
-  .theory-box h4 {
-    font-size: 13px;
-    font-weight: 700;
-    color: #6366f1;
-    margin-bottom: 8px;
-    text-transform: uppercase;
-  }
-  
-  .theory-box ul {
-    list-style: none;
-    font-size: 13px;
-    line-height: 1.8;
-  }
-  
-  .theory-box ul li:before {
-    content: "✓ ";
-    color: #10b981;
-    font-weight: bold;
-  }
-  
-  .theory-box .formula {
-    font-family: 'Cambria Math', 'Times New Roman', serif;
-    font-style: italic;
-    background: white;
-    padding: 8px 12px;
-    border-radius: 6px;
-    margin: 8px 0;
-    display: inline-block;
-    border: 1px solid #e2e8f0;
-  }
-  
-  .task {
-    margin-bottom: 20px;
-    padding: 15px;
-    background: #fafafa;
-    border-radius: 8px;
-    border: 1px solid #e2e8f0;
-  }
-  
-  .task-header {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 10px;
-  }
-  
-  .task-number {
-    background: #6366f1;
-    color: white;
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 700;
-    font-size: 14px;
-    flex-shrink: 0;
-  }
-  
-  .task-difficulty {
-    font-size: 11px;
-    padding: 3px 8px;
-    border-radius: 12px;
-    font-weight: 600;
-  }
-  
-  .diff-easy { background: #d1fae5; color: #065f46; }
-  .diff-medium { background: #fef3c7; color: #92400e; }
-  .diff-hard { background: #fee2e2; color: #991b1b; }
-  
-  .task-text {
-    font-size: 14px;
-    line-height: 1.6;
-    margin-bottom: 12px;
-  }
-  
-  .task-text .math {
-    font-family: 'Cambria Math', 'Times New Roman', serif;
-    font-style: italic;
-  }
-  
-  .diagram {
-    text-align: center;
-    margin: 15px 0;
-    padding: 15px;
-    background: white;
-    border-radius: 8px;
-    border: 1px solid #e2e8f0;
-  }
-  
-  svg {
-    max-width: 100%;
-    height: auto;
-  }
-  
-  .solution-area {
-    border: 2px dashed #cbd5e1;
-    border-radius: 6px;
-    min-height: 80px;
-    padding: 10px;
-    background: white;
-    font-size: 13px;
-    color: #94a3b8;
-  }
-  
-  .answer-box {
-    margin-top: 10px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  
-  .answer-box label {
-    font-size: 12px;
-    font-weight: 600;
-    color: #64748b;
-  }
-  
-  .answer-input {
-    border: 2px solid #e2e8f0;
-    border-radius: 6px;
-    padding: 6px 12px;
-    font-size: 14px;
-    font-family: inherit;
-    width: 120px;
-  }
-  
-  .answer-input:focus {
-    outline: none;
-    border-color: #6366f1;
-  }
-  
-  .answer-key {
-    margin-top: 10px;
-    padding: 8px 12px;
-    background: #ecfdf5;
-    border-radius: 6px;
-    font-size: 12px;
-    color: #065f46;
-    display: none;
-  }
-  
-  .answer-key.show {
-    display: block;
-  }
-  
-  .controls {
-    position: fixed;
-    top: 20px;
-    right: 20px;
-    display: flex;
-    gap: 10px;
-    z-index: 100;
-  }
-  
-  .btn {
-    padding: 10px 20px;
-    border: none;
-    border-radius: 8px;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s;
-    font-family: inherit;
-  }
-  
-  .btn-primary {
-    background: #6366f1;
-    color: white;
-  }
-  
-  .btn-primary:hover {
-    background: #4f46e5;
-    transform: translateY(-2px);
-  }
-  
-  .btn-secondary {
-    background: white;
-    color: #6366f1;
-    border: 2px solid #6366f1;
-  }
-  
-  .btn-secondary:hover {
-    background: #6366f1;
-    color: white;
-  }
-  
-  .footer-note {
-    margin-top: 30px;
-    padding-top: 20px;
-    border-top: 2px solid #e2e8f0;
-    font-size: 12px;
-    color: #94a3b8;
-    text-align: center;
-  }
+  svg { display: block; margin: 0 auto; max-width: 100%; }
+  svg text { font-family: 'Inter', sans-serif; }
 </style>
 </head>
-<body>
+<body class="bg-game text-white">
 
-<div class="controls no-print">
-  <button class="btn btn-secondary" onclick="toggleAnswers()">👁 Показать ответы</button>
-  <button class="btn btn-primary" onclick="window.print()">🖨 Печать</button>
+<div id="startScreen" class="min-h-screen flex items-center justify-center p-4">
+  <div class="max-w-2xl w-full text-center">
+    <div class="float mb-6">
+      <div class="text-8xl mb-4">🎮</div>
+      <h1 class="text-5xl md:text-6xl font-black mb-3 bg-gradient-to-r from-yellow-300 via-pink-300 to-purple-300 bg-clip-text text-transparent">БИТВА ЗА ОГЭ</h1>
+      <p class="text-2xl text-indigo-200 mb-2">Задание №15 — Геометрия</p>
+      <p class="text-sm text-indigo-300">6 уровней • 3 жизни • 1 победа</p>
+    </div>
+    <div class="bg-white/10 backdrop-blur rounded-3xl p-6 mb-6 border border-white/20">
+      <h3 class="font-bold text-lg mb-3 text-yellow-300">📋 Правила игры</h3>
+      <div class="grid md:grid-cols-2 gap-3 text-sm text-left">
+        <div class="flex items-start gap-2"><span class="text-xl">❤️</span><div><b>3 жизни</b> — восстанавливаются на каждом уровне</div></div>
+        <div class="flex items-start gap-2"><span class="text-xl">❌</span><div><b>Ошибка</b> — минус жизнь + вторая попытка</div></div>
+        <div class="flex items-start gap-2"><span class="text-xl">🎯</span><div><b>6 уровней</b> — от простого к сложному</div></div>
+        <div class="flex items-start gap-2"><span class="text-xl">💡</span><div><b>Подсказки</b> — теория на каждом уровне</div></div>
+      </div>
+    </div>
+    <div class="bg-white/10 backdrop-blur rounded-2xl p-4 mb-6 border border-white/20">
+      <div class="flex items-center justify-center gap-4 mb-2"><span class="text-sm text-indigo-200">Введите имя игрока:</span></div>
+      <input id="playerName" type="text" placeholder="Твоё имя" class="w-full md:w-64 px-4 py-2 rounded-xl bg-white/20 border border-white/30 text-white text-center text-lg placeholder-indigo-300 focus:outline-none focus:border-yellow-300" value="Герой">
+    </div>
+    <button onclick="startGame()" class="btn-game px-10 py-4 rounded-2xl text-xl font-bold text-white">🚀 НАЧАТЬ ИГРУ</button>
+    <div class="mt-6 text-xs text-indigo-300">Подготовлено по материалам конспекта «Все виды №15» 2026-2027</div>
+  </div>
 </div>
 
-<div class="worksheet">
-  <div class="header">
-    <h1>Рабочий лист для домашнего задания</h1>
-    <div class="subtitle">ОГЭ №15 — Геометрия: Сумма углов, Тригонометрия, Средняя линия</div>
-    
-    <div class="student-info">
-      <div class="info-field">
-        <label>Фамилия Имя</label>
-        <input type="text" placeholder="Иванов Иван">
+<div id="levelSelectScreen" class="hidden-screen min-h-screen p-4 md:p-8">
+  <div class="max-w-6xl mx-auto">
+    <div class="flex items-center justify-between mb-6 flex-wrap gap-3">
+      <div><h2 class="text-3xl font-bold">🗺️ Карта уровней</h2><p class="text-indigo-200 text-sm">Выбери уровень или продолжай с текущего</p></div>
+      <div class="flex items-center gap-4 bg-white/10 backdrop-blur rounded-2xl px-4 py-2 border border-white/20">
+        <div class="flex items-center gap-1"><span class="text-red-400">❤️</span><span id="lsLives" class="font-bold">3</span></div>
+        <div class="flex items-center gap-1"><span class="star">⭐</span><span id="lsStars" class="font-bold">0</span></div>
+        <div class="flex items-center gap-1"><span class="text-yellow-300">🏆</span><span id="lsScore" class="font-bold">0</span></div>
       </div>
-      <div class="info-field">
-        <label>Класс</label>
-        <input type="text" placeholder="9А">
+    </div>
+    <div id="levelsGrid" class="grid grid-cols-2 md:grid-cols-3 gap-3 mb-6"></div>
+    <div class="bg-white/10 backdrop-blur rounded-2xl p-4 border border-white/20 text-sm text-indigo-200"><b class="text-yellow-300">💡 Совет:</b> При переходе на новый уровень жизни восстанавливаются до 3!</div>
+  </div>
+</div>
+
+<div id="gameScreen" class="hidden-screen min-h-screen p-4 md:p-6">
+  <div class="max-w-4xl mx-auto">
+    <div class="flex items-center justify-between mb-4 flex-wrap gap-3">
+      <button onclick="backToLevels()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sm font-medium">← К карте</button>
+      <div class="flex items-center gap-2 bg-white/10 backdrop-blur rounded-2xl px-4 py-2 border border-white/20">
+        <span class="text-xs text-indigo-200">Уровень</span><span id="levelNum" class="font-bold text-lg text-yellow-300">1</span><span class="text-xs text-indigo-300">/ 6</span>
       </div>
-      <div class="info-field">
-        <label>Дата</label>
-        <input type="text" placeholder="03.11.2026">
+      <div class="flex items-center gap-3">
+        <div id="livesDisplay" class="flex gap-1"></div>
+        <div class="flex items-center gap-1 bg-white/10 rounded-xl px-3 py-1"><span class="star">⭐</span><span id="gameStars" class="font-bold">0</span></div>
       </div>
+    </div>
+    <div class="bg-white/10 rounded-full h-3 mb-6 overflow-hidden border border-white/20">
+      <div id="levelProgress" class="xp-bar h-full bg-gradient-to-r from-yellow-400 to-orange-500" style="width: 0%"></div>
+    </div>
+    <div id="taskContainer" class="task-card rounded-3xl p-6 md:p-8 shadow-2xl text-slate-800">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2">
+          <span id="taskNum" class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold">Задача 1/5</span>
+          <span id="taskTopic" class="text-xs text-slate-500"></span>
+        </div>
+        <button onclick="toggleHint()" class="text-sm text-indigo-600 hover:text-indigo-800 font-medium flex items-center gap-1">💡 Подсказка</button>
+      </div>
+      <div id="hintPanel" class="hidden mb-4 p-3 bg-amber-50 rounded-xl border border-amber-200 text-sm text-amber-900"><b>📖 Теория:</b> <span id="hintText"></span></div>
+      <div id="taskText" class="text-xl md:text-2xl text-slate-800 leading-relaxed mb-6 text-center py-4 font-medium"></div>
+      <div id="svgContainer" class="flex justify-center mb-6 bg-slate-50 rounded-2xl p-4 border border-slate-200"></div>
+      <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+        <div class="flex-1 relative">
+          <input id="answerInput" type="text" inputmode="decimal" placeholder="Введите ответ" class="answer-input w-full px-5 py-3 rounded-xl border-2 border-slate-200 text-lg font-semibold">
+          <span id="answerUnit" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></span>
+        </div>
+        <button id="checkBtn" onclick="checkAnswer()" class="btn-game px-6 py-3 rounded-xl text-white font-semibold">✓ Проверить</button>
+      </div>
+      <div id="feedback" class="mt-5 hidden"></div>
+    </div>
+    <div class="flex justify-center mt-4">
+      <button onclick="skipTask()" class="text-sm text-indigo-300 hover:text-white transition-colors">⏭ Пропустить задачу (−1 жизнь)</button>
     </div>
   </div>
+</div>
 
-  <!-- ЧАСТЬ 1: СУММА УГЛОВ -->
-  <div class="section">
-    <div class="section-title">
-      <span class="icon">📐</span>
-      Часть 1. Сумма углов треугольника
-    </div>
-    
-    <div class="theory-box">
-      <h4>📖 Основные факты</h4>
-      <ul>
-        <li>Сумма углов любого треугольника равна 180°: <span class="formula">∠A + ∠B + ∠C = 180°</span></li>
-        <li>В прямоугольном треугольнике сумма острых углов = 90°: <span class="formula">∠A + ∠B = 90°</span></li>
-        <li>Внешний угол треугольника равен сумме двух внутренних углов, не смежных с ним</li>
-        <li>Внешний угол и смежный с ним внутренний угол в сумме дают 180°</li>
-      </ul>
-    </div>
-
-    <div class="task">
-      <div class="task-header">
-        <div class="task-number">1</div>
-        <span class="task-difficulty diff-easy">Лёгкий</span>
+<div id="levelCompleteScreen" class="hidden-screen min-h-screen flex items-center justify-center p-4">
+  <div class="max-w-md w-full text-center">
+    <div class="pop-in">
+      <div class="text-8xl mb-4">🎉</div>
+      <h2 class="text-4xl font-black mb-2 text-yellow-300">УРОВЕНЬ ПРОЙДЕН!</h2>
+      <p id="levelCompleteText" class="text-indigo-200 mb-6"></p>
+      <div class="flex justify-center gap-2 mb-6" id="levelStars"></div>
+      <div class="bg-white/10 backdrop-blur rounded-2xl p-4 mb-6 border border-white/20">
+        <div class="grid grid-cols-3 gap-3 text-sm">
+          <div><div class="text-xs text-indigo-300">Решено</div><div id="lcSolved" class="text-2xl font-bold">0</div></div>
+          <div><div class="text-xs text-indigo-300">Верно</div><div id="lcCorrect" class="text-2xl font-bold text-emerald-400">0</div></div>
+          <div><div class="text-xs text-indigo-300">Очки</div><div id="lcScore" class="text-2xl font-bold text-yellow-300">0</div></div>
+        </div>
       </div>
-      <div class="task-text">
-        В треугольнике ABC известно, что <span class="math">∠A = 36°</span>, <span class="math">∠B = 75°</span>. Найдите <span class="math">∠C</span> (в градусах).
-      </div>
-      <div class="diagram">
-        <svg width="200" height="140" viewBox="0 0 200 140">
-          <polygon points="30,120 170,120 100,30" fill="#f8fafc" stroke="#6366f1" stroke-width="2"/>
-          <text x="20" y="135" font-size="14" font-weight="700" fill="#1e293b">A</text>
-          <text x="175" y="135" font-size="14" font-weight="700" fill="#1e293b">B</text>
-          <text x="95" y="20" font-size="14" font-weight="700" fill="#1e293b">C</text>
-        </svg>
-      </div>
-      <div class="solution-area">Решение:</div>
-      <div class="answer-box">
-        <label>Ответ:</label>
-        <input type="text" class="answer-input" placeholder="в градусах">
-      </div>
-      <div class="answer-key">✓ Ответ: 69°. Решение: ∠C = 180° − 36° − 75° = 69°</div>
-    </div>
-
-    <div class="task">
-      <div class="task-header">
-        <div class="task-number">2</div>
-        <span class="task-difficulty diff-easy">Лёгкий</span>
-      </div>
-      <div class="task-text">
-        В прямоугольном треугольнике один из острых углов равен 57°. Найдите второй острый угол (в градусах).
-      </div>
-      <div class="diagram">
-        <svg width="200" height="140" viewBox="0 0 200 140">
-          <polygon points="40,120 40,30 170,120" fill="#f8fafc" stroke="#6366f1" stroke-width="2"/>
-          <path d="M 40 110 L 50 110 L 50 120" fill="none" stroke="#6366f1" stroke-width="1.5"/>
-          <text x="25" y="25" font-size="14" font-weight="700" fill="#1e293b">A</text>
-          <text x="30" y="135" font-size="14" font-weight="700" fill="#1e293b">B</text>
-          <text x="175" y="135" font-size="14" font-weight="700" fill="#1e293b">C</text>
-        </svg>
-      </div>
-      <div class="solution-area">Решение:</div>
-      <div class="answer-box">
-        <label>Ответ:</label>
-        <input type="text" class="answer-input" placeholder="в градусах">
-      </div>
-      <div class="answer-key">✓ Ответ: 33°. Решение: 90° − 57° = 33°</div>
-    </div>
-
-    <div class="task">
-      <div class="task-header">
-        <div class="task-number">3</div>
-        <span class="task-difficulty diff-medium">Средний</span>
-      </div>
-      <div class="task-text">
-        В треугольнике ABC <span class="math">AB = BC</span>, <span class="math">∠ABC = 106°</span>. Найдите <span class="math">∠BCA</span> (в градусах).
-      </div>
-      <div class="diagram">
-        <svg width="200" height="140" viewBox="0 0 200 140">
-          <polygon points="40,120 160,120 100,30" fill="#f8fafc" stroke="#6366f1" stroke-width="2"/>
-          <text x="25" y="135" font-size="14" font-weight="700" fill="#1e293b">A</text>
-          <text x="165" y="135" font-size="14" font-weight="700" fill="#1e293b">B</text>
-          <text x="95" y="20" font-size="14" font-weight="700" fill="#1e293b">C</text>
-        </svg>
-      </div>
-      <div class="solution-area">Решение:</div>
-      <div class="answer-box">
-        <label>Ответ:</label>
-        <input type="text" class="answer-input" placeholder="в градусах">
-      </div>
-      <div class="answer-key">✓ Ответ: 37°. Решение: △ равнобедренный, ∠A = ∠C = (180° − 106°)/2 = 37°</div>
-    </div>
-
-    <div class="task">
-      <div class="task-header">
-        <div class="task-number">4</div>
-        <span class="task-difficulty diff-easy">Лёгкий</span>
-      </div>
-      <div class="task-text">
-        В треугольнике ABC угол C равен 124°. Найдите внешний угол при вершине C (в градусах).
-      </div>
-      <div class="diagram">
-        <svg width="220" height="140" viewBox="0 0 220 140">
-          <polygon points="40,120 140,120 90,30" fill="#f8fafc" stroke="#6366f1" stroke-width="2"/>
-          <line x1="140" y1="120" x2="200" y2="120" stroke="#6366f1" stroke-width="2"/>
-          <text x="25" y="135" font-size="14" font-weight="700" fill="#1e293b">A</text>
-          <text x="145" y="135" font-size="14" font-weight="700" fill="#1e293b">B</text>
-          <text x="85" y="20" font-size="14" font-weight="700" fill="#1e293b">C</text>
-          <text x="205" y="135" font-size="14" font-weight="700" fill="#1e293b">D</text>
-        </svg>
-      </div>
-      <div class="solution-area">Решение:</div>
-      <div class="answer-box">
-        <label>Ответ:</label>
-        <input type="text" class="answer-input" placeholder="в градусах">
-      </div>
-      <div class="answer-key">✓ Ответ: 56°. Решение: 180° − 124° = 56°</div>
-    </div>
-
-    <div class="task">
-      <div class="task-header">
-        <div class="task-number">5</div>
-        <span class="task-difficulty diff-medium">Средний</span>
-      </div>
-      <div class="task-text">
-        В прямоугольном треугольнике ABC проведена высота BH, <span class="math">∠BAC = 64°</span>. Найдите <span class="math">∠ABH</span> (в градусах).
-      </div>
-      <div class="diagram">
-        <svg width="200" height="140" viewBox="0 0 200 140">
-          <polygon points="40,120 40,30 170,120" fill="#f8fafc" stroke="#6366f1" stroke-width="2"/>
-          <path d="M 40 110 L 50 110 L 50 120" fill="none" stroke="#6366f1" stroke-width="1.5"/>
-          <line x1="40" y1="30" x2="90" y2="120" stroke="#ec4899" stroke-width="1.5" stroke-dasharray="4,3"/>
-          <circle cx="90" cy="120" r="3" fill="#ec4899"/>
-          <text x="25" y="25" font-size="14" font-weight="700" fill="#1e293b">A</text>
-          <text x="30" y="135" font-size="14" font-weight="700" fill="#1e293b">B</text>
-          <text x="175" y="135" font-size="14" font-weight="700" fill="#1e293b">C</text>
-          <text x="95" y="135" font-size="14" font-weight="700" fill="#64748b">H</text>
-        </svg>
-      </div>
-      <div class="solution-area">Решение:</div>
-      <div class="answer-box">
-        <label>Ответ:</label>
-        <input type="text" class="answer-input" placeholder="в градусах">
-      </div>
-      <div class="answer-key">✓ Ответ: 26°. Решение: В △ABH: ∠AHB = 90°, ∠BAH = 64°, значит ∠ABH = 90° − 64° = 26°</div>
+      <button onclick="nextLevel()" class="btn-game px-8 py-3 rounded-xl text-lg font-bold text-white">СЛЕДУЮЩИЙ УРОВЕНЬ →</button>
     </div>
   </div>
+</div>
 
-  <div class="page-break"></div>
-
-  <!-- ЧАСТЬ 2: ТРИГОНОМЕТРИЯ -->
-  <div class="section">
-    <div class="section-title">
-      <span class="icon">📈</span>
-      Часть 2. Тригонометрия в прямоугольном треугольнике
+<div id="gameOverScreen" class="hidden-screen min-h-screen flex items-center justify-center p-4">
+  <div class="max-w-md w-full text-center">
+    <div class="text-8xl mb-4">💔</div>
+    <h2 class="text-4xl font-black mb-2 text-red-400">ИГРА ОКОНЧЕНА</h2>
+    <p id="gameOverText" class="text-indigo-200 mb-6"></p>
+    <div class="bg-white/10 backdrop-blur rounded-2xl p-4 mb-6 border border-white/20">
+      <div class="text-sm text-indigo-300 mb-2">Ты дошёл до уровня</div>
+      <div id="goLevel" class="text-4xl font-bold text-yellow-300 mb-3">1</div>
+      <div class="text-xs text-indigo-300">Всего очков: <span id="goScore" class="text-white font-bold">0</span></div>
     </div>
-    
-    <div class="theory-box">
-      <h4>📖 Основные формулы</h4>
-      <ul>
-        <li><span class="formula">sin α = противолежащий катет / гипотенуза</span></li>
-        <li><span class="formula">cos α = прилежащий катет / гипотенуза</span></li>
-        <li><span class="formula">tg α = противолежащий катет / прилежащий катет</span></li>
-        <li>Основное тригонометрическое тождество: <span class="formula">sin²α + cos²α = 1</span></li>
-      </ul>
-    </div>
-
-    <div class="task">
-      <div class="task-header">
-        <div class="task-number">6</div>
-        <span class="task-difficulty diff-easy">Лёгкий</span>
-      </div>
-      <div class="task-text">
-        В треугольнике ABC <span class="math">∠C = 90°</span>, <span class="math">AC = 11</span>, <span class="math">AB = 20</span>. Найдите <span class="math">sin B</span>.
-      </div>
-      <div class="diagram">
-        <svg width="200" height="140" viewBox="0 0 200 140">
-          <polygon points="40,120 40,30 170,120" fill="#f8fafc" stroke="#6366f1" stroke-width="2"/>
-          <path d="M 40 110 L 50 110 L 50 120" fill="none" stroke="#6366f1" stroke-width="1.5"/>
-          <text x="25" y="25" font-size="14" font-weight="700" fill="#1e293b">A</text>
-          <text x="175" y="135" font-size="14" font-weight="700" fill="#1e293b">B</text>
-          <text x="30" y="135" font-size="14" font-weight="700" fill="#1e293b">C</text>
-        </svg>
-      </div>
-      <div class="solution-area">Решение:</div>
-      <div class="answer-box">
-        <label>Ответ:</label>
-        <input type="text" class="answer-input" placeholder="десятичная дробь">
-      </div>
-      <div class="answer-key">✓ Ответ: 0.55. Решение: sin B = AC/AB = 11/20 = 0.55</div>
-    </div>
-
-    <div class="task">
-      <div class="task-header">
-        <div class="task-number">7</div>
-        <span class="task-difficulty diff-easy">Лёгкий</span>
-      </div>
-      <div class="task-text">
-        В треугольнике ABC <span class="math">∠C = 90°</span>, <span class="math">BC = 8</span>, <span class="math">AB = 10</span>. Найдите <span class="math">cos B</span>.
-      </div>
-      <div class="diagram">
-        <svg width="200" height="140" viewBox="0 0 200 140">
-          <polygon points="40,120 40,30 170,120" fill="#f8fafc" stroke="#6366f1" stroke-width="2"/>
-          <path d="M 40 110 L 50 110 L 50 120" fill="none" stroke="#6366f1" stroke-width="1.5"/>
-          <text x="25" y="25" font-size="14" font-weight="700" fill="#1e293b">A</text>
-          <text x="175" y="135" font-size="14" font-weight="700" fill="#1e293b">B</text>
-          <text x="30" y="135" font-size="14" font-weight="700" fill="#1e293b">C</text>
-        </svg>
-      </div>
-      <div class="solution-area">Решение:</div>
-      <div class="answer-box">
-        <label>Ответ:</label>
-        <input type="text" class="answer-input" placeholder="десятичная дробь">
-      </div>
-      <div class="answer-key">✓ Ответ: 0.8. Решение: cos B = BC/AB = 8/10 = 0.8</div>
-    </div>
-
-    <div class="task">
-      <div class="task-header">
-        <div class="task-number">8</div>
-        <span class="task-difficulty diff-easy">Лёгкий</span>
-      </div>
-      <div class="task-text">
-        В треугольнике ABC <span class="math">∠C = 90°</span>, <span class="math">BC = 15</span>, <span class="math">AC = 3</span>. Найдите <span class="math">tg B</span>.
-      </div>
-      <div class="diagram">
-        <svg width="200" height="140" viewBox="0 0 200 140">
-          <polygon points="40,120 40,30 170,120" fill="#f8fafc" stroke="#6366f1" stroke-width="2"/>
-          <path d="M 40 110 L 50 110 L 50 120" fill="none" stroke="#6366f1" stroke-width="1.5"/>
-          <text x="25" y="25" font-size="14" font-weight="700" fill="#1e293b">A</text>
-          <text x="175" y="135" font-size="14" font-weight="700" fill="#1e293b">B</text>
-          <text x="30" y="135" font-size="14" font-weight="700" fill="#1e293b">C</text>
-        </svg>
-      </div>
-      <div class="solution-area">Решение:</div>
-      <div class="answer-box">
-        <label>Ответ:</label>
-        <input type="text" class="answer-input" placeholder="десятичная дробь">
-      </div>
-      <div class="answer-key">✓ Ответ: 0.2. Решение: tg B = AC/BC = 3/15 = 0.2</div>
-    </div>
-
-    <div class="task">
-      <div class="task-header">
-        <div class="task-number">9</div>
-        <span class="task-difficulty diff-medium">Средний</span>
-      </div>
-      <div class="task-text">
-        В треугольнике ABC <span class="math">∠C = 90°</span>, <span class="math">sin B = 4/9</span>, <span class="math">AB = 18</span>. Найдите AC.
-      </div>
-      <div class="diagram">
-        <svg width="200" height="140" viewBox="0 0 200 140">
-          <polygon points="40,120 40,30 170,120" fill="#f8fafc" stroke="#6366f1" stroke-width="2"/>
-          <path d="M 40 110 L 50 110 L 50 120" fill="none" stroke="#6366f1" stroke-width="1.5"/>
-          <text x="25" y="25" font-size="14" font-weight="700" fill="#1e293b">A</text>
-          <text x="175" y="135" font-size="14" font-weight="700" fill="#1e293b">B</text>
-          <text x="30" y="135" font-size="14" font-weight="700" fill="#1e293b">C</text>
-        </svg>
-      </div>
-      <div class="solution-area">Решение:</div>
-      <div class="answer-box">
-        <label>Ответ:</label>
-        <input type="text" class="answer-input" placeholder="число">
-      </div>
-      <div class="answer-key">✓ Ответ: 8. Решение: AC = AB·sin B = 18·(4/9) = 8</div>
-    </div>
-
-    <div class="task">
-      <div class="task-header">
-        <div class="task-number">10</div>
-        <span class="task-difficulty diff-medium">Средний</span>
-      </div>
-      <div class="task-text">
-        В треугольнике ABC <span class="math">∠C = 90°</span>, <span class="math">cos B = 5/6</span>, <span class="math">AB = 18</span>. Найдите BC.
-      </div>
-      <div class="diagram">
-        <svg width="200" height="140" viewBox="0 0 200 140">
-          <polygon points="40,120 40,30 170,120" fill="#f8fafc" stroke="#6366f1" stroke-width="2"/>
-          <path d="M 40 110 L 50 110 L 50 120" fill="none" stroke="#6366f1" stroke-width="1.5"/>
-          <text x="25" y="25" font-size="14" font-weight="700" fill="#1e293b">A</text>
-          <text x="175" y="135" font-size="14" font-weight="700" fill="#1e293b">B</text>
-          <text x="30" y="135" font-size="14" font-weight="700" fill="#1e293b">C</text>
-        </svg>
-      </div>
-      <div class="solution-area">Решение:</div>
-      <div class="answer-box">
-        <label>Ответ:</label>
-        <input type="text" class="answer-input" placeholder="число">
-      </div>
-      <div class="answer-key">✓ Ответ: 15. Решение: BC = AB·cos B = 18·(5/6) = 15</div>
-    </div>
-
-    <div class="task">
-      <div class="task-header">
-        <div class="task-number">11</div>
-        <span class="task-difficulty diff-medium">Средний</span>
-      </div>
-      <div class="task-text">
-        В треугольнике ABC <span class="math">∠C = 90°</span>, <span class="math">tg B = 11/8</span>, <span class="math">BC = 24</span>. Найдите AC.
-      </div>
-      <div class="diagram">
-        <svg width="200" height="140" viewBox="0 0 200 140">
-          <polygon points="40,120 40,30 170,120" fill="#f8fafc" stroke="#6366f1" stroke-width="2"/>
-          <path d="M 40 110 L 50 110 L 50 120" fill="none" stroke="#6366f1" stroke-width="1.5"/>
-          <text x="25" y="25" font-size="14" font-weight="700" fill="#1e293b">A</text>
-          <text x="175" y="135" font-size="14" font-weight="700" fill="#1e293b">B</text>
-          <text x="30" y="135" font-size="14" font-weight="700" fill="#1e293b">C</text>
-        </svg>
-      </div>
-      <div class="solution-area">Решение:</div>
-      <div class="answer-box">
-        <label>Ответ:</label>
-        <input type="text" class="answer-input" placeholder="число">
-      </div>
-      <div class="answer-key">✓ Ответ: 33. Решение: AC = BC·tg B = 24·(11/8) = 33</div>
+    <div class="flex gap-3 justify-center">
+      <button onclick="retryLevel()" class="btn-game px-6 py-3 rounded-xl font-bold text-white">🔄 Повторить уровень</button>
+      <button onclick="restartGame()" class="px-6 py-3 rounded-xl bg-white/10 hover:bg-white/20 font-bold text-white">🏠 В начало</button>
     </div>
   </div>
+</div>
 
-  <div class="page-break"></div>
-
-  <!-- ЧАСТЬ 3: СРЕДНЯЯ ЛИНИЯ -->
-  <div class="section">
-    <div class="section-title">
-      <span class="icon">📏</span>
-      Часть 3. Средняя линия треугольника
+<div id="victoryScreen" class="hidden-screen min-h-screen flex items-center justify-center p-4">
+  <div class="max-w-lg w-full text-center">
+    <div class="text-8xl mb-4">🏆</div>
+    <h2 class="text-5xl font-black mb-2 bg-gradient-to-r from-yellow-300 to-orange-400 bg-clip-text text-transparent">ПОБЕДА!</h2>
+    <p id="victoryText" class="text-indigo-200 mb-6 text-lg"></p>
+    <div class="bg-white/10 backdrop-blur rounded-2xl p-6 mb-6 border border-yellow-300/50">
+      <div class="text-sm text-indigo-300 mb-2">Финальный результат</div>
+      <div id="finalStars" class="flex justify-center gap-1 mb-3 text-4xl"></div>
+      <div class="grid grid-cols-3 gap-3 text-sm">
+        <div><div class="text-xs text-indigo-300">Уровней</div><div class="text-2xl font-bold">6</div></div>
+        <div><div class="text-xs text-indigo-300">Очков</div><div id="finalScore" class="text-2xl font-bold text-yellow-300">0</div></div>
+        <div><div class="text-xs text-indigo-300">Жизней</div><div id="finalLives" class="text-2xl font-bold text-red-400">0</div></div>
+      </div>
     </div>
-    
-    <div class="theory-box">
-      <h4>📖 Основные свойства</h4>
-      <ul>
-        <li>Средняя линия треугольника — отрезок, соединяющий середины двух сторон</li>
-        <li>Средняя линия параллельна третьей стороне (основанию)</li>
-        <li>Средняя линия равна половине основания: <span class="formula">MN = AC/2</span></li>
-        <li>Средняя линия отсекает треугольник, подобный исходному с коэффициентом 1/2</li>
-      </ul>
-    </div>
-
-    <div class="task">
-      <div class="task-header">
-        <div class="task-number">12</div>
-        <span class="task-difficulty diff-easy">Лёгкий</span>
-      </div>
-      <div class="task-text">
-        Точки M и N — середины сторон AB и BC треугольника ABC соответственно. <span class="math">AB = 66</span>, <span class="math">BC = 37</span>, <span class="math">AC = 74</span>. Найдите MN.
-      </div>
-      <div class="diagram">
-        <svg width="200" height="140" viewBox="0 0 200 140">
-          <polygon points="30,120 170,120 100,30" fill="#f8fafc" stroke="#6366f1" stroke-width="2"/>
-          <line x1="100" y1="120" x2="135" y2="75" stroke="#ec4899" stroke-width="2"/>
-          <circle cx="100" cy="120" r="3" fill="#ec4899"/>
-          <circle cx="135" cy="75" r="3" fill="#ec4899"/>
-          <text x="15" y="135" font-size="14" font-weight="700" fill="#1e293b">A</text>
-          <text x="175" y="135" font-size="14" font-weight="700" fill="#1e293b">B</text>
-          <text x="95" y="20" font-size="14" font-weight="700" fill="#1e293b">C</text>
-          <text x="105" y="135" font-size="14" font-weight="700" fill="#64748b">M</text>
-          <text x="140" y="70" font-size="14" font-weight="700" fill="#64748b">N</text>
-        </svg>
-      </div>
-      <div class="solution-area">Решение:</div>
-      <div class="answer-box">
-        <label>Ответ:</label>
-        <input type="text" class="answer-input" placeholder="число">
-      </div>
-      <div class="answer-key">✓ Ответ: 37. Решение: MN — средняя линия, MN = AC/2 = 74/2 = 37 (AB и BC — лишние данные!)</div>
-    </div>
-
-    <div class="task">
-      <div class="task-header">
-        <div class="task-number">13</div>
-        <span class="task-difficulty diff-easy">Лёгкий</span>
-      </div>
-      <div class="task-text">
-        В треугольнике ABC точки M и N — середины сторон AC и BC соответственно. <span class="math">MN = 15</span>. Найдите AB.
-      </div>
-      <div class="diagram">
-        <svg width="200" height="140" viewBox="0 0 200 140">
-          <polygon points="30,120 170,120 100,30" fill="#f8fafc" stroke="#6366f1" stroke-width="2"/>
-          <line x1="65" y1="75" x2="135" y2="75" stroke="#ec4899" stroke-width="2"/>
-          <circle cx="65" cy="75" r="3" fill="#ec4899"/>
-          <circle cx="135" cy="75" r="3" fill="#ec4899"/>
-          <text x="15" y="135" font-size="14" font-weight="700" fill="#1e293b">A</text>
-          <text x="175" y="135" font-size="14" font-weight="700" fill="#1e293b">B</text>
-          <text x="95" y="20" font-size="14" font-weight="700" fill="#1e293b">C</text>
-          <text x="50" y="70" font-size="14" font-weight="700" fill="#64748b">M</text>
-          <text x="140" y="70" font-size="14" font-weight="700" fill="#64748b">N</text>
-        </svg>
-      </div>
-      <div class="solution-area">Решение:</div>
-      <div class="answer-box">
-        <label>Ответ:</label>
-        <input type="text" class="answer-input" placeholder="число">
-      </div>
-      <div class="answer-key">✓ Ответ: 30. Решение: AB = 2·MN = 2·15 = 30</div>
-    </div>
-
-    <div class="task">
-      <div class="task-header">
-        <div class="task-number">14</div>
-        <span class="task-difficulty diff-medium">Средний</span>
-      </div>
-      <div class="task-text">
-        В треугольнике ABC проведена средняя линия MN, параллельная стороне AC. Периметр треугольника MBN равен 24 см, <span class="math">AC = 18</span> см. Найдите периметр треугольника ABC.
-      </div>
-      <div class="diagram">
-        <svg width="200" height="140" viewBox="0 0 200 140">
-          <polygon points="30,120 170,120 100,30" fill="#f8fafc" stroke="#6366f1" stroke-width="2"/>
-          <line x1="65" y1="75" x2="135" y2="75" stroke="#ec4899" stroke-width="2"/>
-          <circle cx="65" cy="75" r="3" fill="#ec4899"/>
-          <circle cx="135" cy="75" r="3" fill="#ec4899"/>
-          <text x="15" y="135" font-size="14" font-weight="700" fill="#1e293b">A</text>
-          <text x="175" y="135" font-size="14" font-weight="700" fill="#1e293b">B</text>
-          <text x="95" y="20" font-size="14" font-weight="700" fill="#1e293b">C</text>
-          <text x="50" y="70" font-size="14" font-weight="700" fill="#64748b">M</text>
-          <text x="140" y="70" font-size="14" font-weight="700" fill="#64748b">N</text>
-        </svg>
-      </div>
-      <div class="solution-area">Решение:</div>
-      <div class="answer-box">
-        <label>Ответ:</label>
-        <input type="text" class="answer-input" placeholder="в см">
-      </div>
-      <div class="answer-key">✓ Ответ: 48 см. Решение: △MBN ~ △ABC с k=1/2, значит P(ABC) = 2·P(MBN) = 48 см</div>
-    </div>
-
-    <div class="task">
-      <div class="task-header">
-        <div class="task-number">15</div>
-        <span class="task-difficulty diff-hard">Сложный</span>
-      </div>
-      <div class="task-text">
-        В треугольнике ABC точки M, N, K — середины сторон AB, BC, AC соответственно. Периметр треугольника MNK равен 14 см. Найдите периметр треугольника ABC.
-      </div>
-      <div class="diagram">
-        <svg width="200" height="140" viewBox="0 0 200 140">
-          <polygon points="30,120 170,120 100,30" fill="#f8fafc" stroke="#6366f1" stroke-width="2"/>
-          <polygon points="100,120 135,75 65,75" fill="none" stroke="#ec4899" stroke-width="2"/>
-          <circle cx="100" cy="120" r="3" fill="#ec4899"/>
-          <circle cx="135" cy="75" r="3" fill="#ec4899"/>
-          <circle cx="65" cy="75" r="3" fill="#ec4899"/>
-          <text x="15" y="135" font-size="14" font-weight="700" fill="#1e293b">A</text>
-          <text x="175" y="135" font-size="14" font-weight="700" fill="#1e293b">B</text>
-          <text x="95" y="20" font-size="14" font-weight="700" fill="#1e293b">C</text>
-          <text x="105" y="135" font-size="14" font-weight="700" fill="#64748b">M</text>
-          <text x="140" y="70" font-size="14" font-weight="700" fill="#64748b">N</text>
-          <text x="50" y="70" font-size="14" font-weight="700" fill="#64748b">K</text>
-        </svg>
-      </div>
-      <div class="solution-area">Решение:</div>
-      <div class="answer-box">
-        <label>Ответ:</label>
-        <input type="text" class="answer-input" placeholder="в см">
-      </div>
-      <div class="answer-key">✓ Ответ: 28 см. Решение: Стороны △MNK — средние линии △ABC, каждая в 2 раза меньше соответствующей стороны. P(ABC) = 2·P(MNK) = 28 см</div>
-    </div>
-
-    <div class="task">
-      <div class="task-header">
-        <div class="task-number">16</div>
-        <span class="task-difficulty diff-hard">Сложный</span>
-      </div>
-      <div class="task-text">
-        В треугольнике ABC <span class="math">AB = 12</span>, <span class="math">BC = 16</span>, <span class="math">AC = 20</span>. Найдите площадь треугольника, образованного средними линиями этого треугольника.
-      </div>
-      <div class="diagram">
-        <svg width="200" height="140" viewBox="0 0 200 140">
-          <polygon points="30,120 170,120 100,30" fill="#f8fafc" stroke="#6366f1" stroke-width="2"/>
-          <polygon points="100,120 135,75 65,75" fill="#fef3c7" stroke="#ec4899" stroke-width="2"/>
-          <circle cx="100" cy="120" r="3" fill="#ec4899"/>
-          <circle cx="135" cy="75" r="3" fill="#ec4899"/>
-          <circle cx="65" cy="75" r="3" fill="#ec4899"/>
-          <text x="15" y="135" font-size="14" font-weight="700" fill="#1e293b">A</text>
-          <text x="175" y="135" font-size="14" font-weight="700" fill="#1e293b">B</text>
-          <text x="95" y="20" font-size="14" font-weight="700" fill="#1e293b">C</text>
-          <text x="105" y="135" font-size="14" font-weight="700" fill="#64748b">M</text>
-          <text x="140" y="70" font-size="14" font-weight="700" fill="#64748b">N</text>
-          <text x="50" y="70" font-size="14" font-weight="700" fill="#64748b">K</text>
-        </svg>
-      </div>
-      <div class="solution-area">Решение:</div>
-      <div class="answer-box">
-        <label>Ответ:</label>
-        <input type="text" class="answer-input" placeholder="в кв. ед.">
-      </div>
-      <div class="answer-key">✓ Ответ: 24. Решение: △ABC прямоугольный (12²+16²=20²), S(ABC)=½·12·16=96. △ из средних линий подобен с k=1/2, S = 96/4 = 24</div>
-    </div>
-  </div>
-
-  <div class="footer-note">
-    Рабочий лист подготовлен для подготовки к ОГЭ по математике, задание №15 • 2026-2027 учебный год
+    <button onclick="restartGame()" class="btn-game px-8 py-3 rounded-xl text-lg font-bold text-white">🎮 Играть снова</button>
   </div>
 </div>
 
 <script>
-function toggleAnswers() {
-  const answers = document.querySelectorAll('.answer-key');
-  const btn = document.querySelector('.btn-secondary');
-  const isShown = answers[0].classList.contains('show');
-  
-  answers.forEach(a => a.classList.toggle('show'));
-  btn.textContent = isShown ? '👁 Показать ответы' : '🙈 Скрыть ответы';
-}
-</script>
+const state = {
+  playerName: 'Герой', currentLevel: 1, currentTask: 0, lives: 3, stars: 0, score: 0,
+  levelStars: [], completedLevels: new Set(), unlockedLevels: 1,
+  totalTasksInLevel: 0, tasksSolvedInLevel: 0, tasksCorrectInLevel: 0, mistakesInLevel: 0,
+  currentTaskData: null, answered: false, wrongAttempts: 0
+};
 
+// ============ SVG DRAWING SYSTEM ============
+function svgWrap(content, width = 400, height = 260) {
+  return `<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">${content}</svg>`;
+}
+
+function drawTriangle(A, B, C, opts = {}) {
+  const { labels = {}, extraLines = [], rightAngleAt = null, fillColor = '#eef2ff', strokeColor = '#6366f1' } = opts;
+  let svg = '';
+  svg += `<polygon points="${A.x.toFixed(1)},${A.y.toFixed(1)} ${B.x.toFixed(1)},${B.y.toFixed(1)} ${C.x.toFixed(1)},${C.y.toFixed(1)}" fill="${fillColor}" stroke="${strokeColor}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  
+  extraLines.forEach(line => {
+    svg += `<line x1="${line.x1.toFixed(1)}" y1="${line.y1.toFixed(1)}" x2="${line.x2.toFixed(1)}" y2="${line.y2.toFixed(1)}" stroke="${line.color || '#ec4899'}" stroke-width="${line.width || 2}" ${line.dash ? `stroke-dasharray="${line.dash}"` : ''}/>`;
+  });
+  
+  if (rightAngleAt) {
+    const v = rightAngleAt.vertex;
+    const p1 = rightAngleAt.p1;
+    const p2 = rightAngleAt.p2;
+    const size = 14;
+    const dx1 = p1.x - v.x, dy1 = p1.y - v.y;
+    const dx2 = p2.x - v.x, dy2 = p2.y - v.y;
+    const l1 = Math.hypot(dx1, dy1), l2 = Math.hypot(dx2, dy2);
+    const u1x = dx1/l1*size, u1y = dy1/l1*size;
+    const u2x = dx2/l2*size, u2y = dy2/l2*size;
+    svg += `<path d="M ${v.x+u1x} ${v.y+u1y} L ${v.x+u1x+u2x} ${v.y+u1y+u2y} L ${v.x+u2x} ${v.y+u2y}" fill="none" stroke="${strokeColor}" stroke-width="1.8"/>`;
+  }
+  
+  [A, B, C].forEach(p => {
+    svg += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5" fill="${strokeColor}"/>`;
+  });
+  
+  if (labels.A) svg += `<text x="${A.x + (labels.Adx||-18)}" y="${A.y + (labels.Ady||0)}" font-size="17" font-weight="700" fill="#1e293b" text-anchor="middle" dominant-baseline="middle">${labels.A}</text>`;
+  if (labels.B) svg += `<text x="${B.x + (labels.Bdx||0)}" y="${B.y + (labels.Bdy||18)}" font-size="17" font-weight="700" fill="#1e293b" text-anchor="middle" dominant-baseline="middle">${labels.B}</text>`;
+  if (labels.C) svg += `<text x="${C.x + (labels.Cdx||18)}" y="${C.y + (labels.Cdy||0)}" font-size="17" font-weight="700" fill="#1e293b" text-anchor="middle" dominant-baseline="middle">${labels.C}</text>`;
+  
+  return svg;
+}
+
+// ============ 6 УРОВНЕЙ С ПРАВИЛЬНЫМИ ЧЕРТЕЖАМИ ============
+const levels = [
+  {
+    id: 1, name: 'Углы', icon: '📐', topic: 'Углы треугольника',
+    hint: 'Сумма углов △ = 180°. В прямоугольном △ сумма острых = 90°. Внешний угол = 180° − смежный.',
+    tasks: [
+      () => {
+        // Задача 1: обычный треугольник, ∠A=36°, ∠B=75°, найти ∠C
+        const A = {x: 80, y: 220}, B = {x: 340, y: 220}, C = {x: 220, y: 70};
+        const svg = svgWrap(drawTriangle(A, B, C, { 
+          labels: {A:'A', Adx:-15, Ady:15, B:'B', Bdx:15, Bdy:15, C:'C', Cdx:0, Cdy:-15}
+        }));
+        return { text: `В треугольнике ABC ∠A = 36°, ∠B = 75°. Найдите ∠C (в градусах).`, answer: 69, unit: '°', svg, solution: `∠C = 180° − 36° − 75° = <b>69°</b>.` };
+      },
+      () => {
+        // Задача 2: прямоугольный △, ∠B=90°, один острый 57°, найти второй
+        // B в левом нижнем углу, A сверху, C справа
+        const B = {x: 100, y: 220}, A = {x: 100, y: 70}, C = {x: 320, y: 220};
+        const svg = svgWrap(drawTriangle(A, B, C, { 
+          labels: {A:'A', Adx:-18, Ady:0, B:'B', Bdx:0, Bdy:20, C:'C', Cdx:18, Cdy:0},
+          rightAngleAt: {vertex: B, p1: A, p2: C}
+        }));
+        return { text: `В прямоугольном треугольнике один из острых углов равен 57°. Найдите второй острый угол (в градусах).`, answer: 33, unit: '°', svg, solution: `Сумма острых углов = 90°. Второй угол = 90° − 57° = <b>33°</b>.` };
+      },
+      () => {
+        // Задача 3: равнобедренный △, AB=BC, ∠ABC=106°, найти ∠BCA
+        // B внизу, A слева, C справа — равнобедренный с основанием AC
+        const B = {x: 210, y: 220}, A = {x: 80, y: 80}, C = {x: 340, y: 80};
+        const svg = svgWrap(drawTriangle(A, B, C, { 
+          labels: {A:'A', Adx:-18, Ady:0, B:'B', Bdx:0, Bdy:20, C:'C', Cdx:18, Cdy:0}
+        }));
+        return { text: `В треугольнике ABC AB = BC, ∠ABC = 106°. Найдите ∠BCA (в градусах).`, answer: 37, unit: '°', svg, solution: `∠A = ∠C = (180° − 106°)/2 = 74°/2 = <b>37°</b>.` };
+      },
+      () => {
+        // Задача 4: ∠C=124°, найти внешний угол при вершине C
+        // Продолжить BC за точку C
+        const A = {x: 80, y: 220}, B = {x: 200, y: 80}, C = {x: 280, y: 220};
+        // Продолжение BC за C: направление от B к C
+        const dx = C.x - B.x, dy = C.y - B.y;
+        const len = Math.hypot(dx, dy);
+        const D = {x: C.x + dx/len * 100, y: C.y + dy/len * 100};
+        let svg = drawTriangle(A, B, C, { 
+          labels: {A:'A', Adx:-18, Ady:0, B:'B', Bdx:0, Bdy:-15, C:'C', Cdx:0, Cdy:20}
+        });
+        svg += `<line x1="${B.x}" y1="${B.y}" x2="${D.x.toFixed(1)}" y2="${D.y.toFixed(1)}" stroke="#6366f1" stroke-width="2.5"/>`;
+        svg += `<circle cx="${D.x.toFixed(1)}" cy="${D.y.toFixed(1)}" r="3.5" fill="#6366f1"/>`;
+        svg += `<text x="${D.x+15}" y="${D.y+5}" font-size="17" font-weight="700" fill="#1e293b" text-anchor="middle" dominant-baseline="middle">D</text>`;
+        return { text: `В треугольнике ABC угол C равен 124°. Найдите внешний угол при вершине C (в градусах).`, answer: 56, unit: '°', svg: svgWrap(svg), solution: `Внешний угол = 180° − 124° = <b>56°</b>.` };
+      },
+      () => {
+        // Задача 5: прямоугольный △ ABC, ∠B=90°, высота BH на AC, ∠BAC=64°, найти ∠ABH
+        // B в левом нижнем, A сверху, C справа. H — проекция B на AC
+        const B = {x: 100, y: 220}, A = {x: 100, y: 70}, C = {x: 340, y: 220};
+        // H — проекция B на AC
+        // AC: от A(100,70) до C(340,220), вектор (240, 150)
+        // AB: от A к B: (0, 150)
+        const t = ((B.x-A.x)*(C.x-A.x) + (B.y-A.y)*(C.y-A.y)) / ((C.x-A.x)**2 + (C.y-A.y)**2);
+        const H = {x: A.x + t*(C.x-A.x), y: A.y + t*(C.y-A.y)};
+        let svg = drawTriangle(A, B, C, { 
+          labels: {A:'A', Adx:-18, Ady:0, B:'B', Bdx:0, Bdy:20, C:'C', Cdx:18, Cdy:0},
+          rightAngleAt: {vertex: B, p1: A, p2: C}
+        });
+        svg += `<line x1="${B.x}" y1="${B.y}" x2="${H.x.toFixed(1)}" y2="${H.y.toFixed(1)}" stroke="#ec4899" stroke-width="2" stroke-dasharray="5,3"/>`;
+        svg += `<circle cx="${H.x.toFixed(1)}" cy="${H.y.toFixed(1)}" r="3" fill="#ec4899"/>`;
+        svg += `<text x="${H.x+15}" y="${H.y+15}" font-size="16" font-weight="700" fill="#64748b" text-anchor="middle" dominant-baseline="middle">H</text>`;
+        return { text: `В прямоугольном треугольнике ABC проведена высота BH, ∠BAC = 64°. Найдите ∠ABH (в градусах).`, answer: 26, unit: '°', svg: svgWrap(svg), solution: `В △ABH: ∠AHB = 90°, ∠BAH = 64°, значит ∠ABH = 90° − 64° = <b>26°</b>.` };
+      }
+    ]
+  },
+  {
+    id: 2, name: 'Замечательные отрезки', icon: '📍', topic: 'Медиана, биссектриса, средняя линия',
+    hint: 'Медиана соединяет вершину с серединой противоположной стороны. Биссектриса делит угол пополам. Средняя линия = половине основания.',
+    tasks: [
+      () => {
+        // Задача 6: ∠BAC=48°, AD биссектриса, найти ∠BAD
+        const A = {x: 80, y: 220}, B = {x: 340, y: 220}, C = {x: 220, y: 70};
+        // D на BC по теореме биссектрисы: BD/DC = AB/AC
+        const AB = Math.hypot(B.x-A.x, B.y-A.y);
+        const AC = Math.hypot(C.x-A.x, C.y-A.y);
+        const t = AB / (AB + AC);
+        const D = {x: B.x + t*(C.x-B.x), y: B.y + t*(C.y-B.y)};
+        let svg = drawTriangle(A, B, C, { 
+          labels: {A:'A', Adx:-15, Ady:15, B:'B', Bdx:15, Bdy:15, C:'C', Cdx:0, Cdy:-15}
+        });
+        svg += `<line x1="${A.x}" y1="${A.y}" x2="${D.x.toFixed(1)}" y2="${D.y.toFixed(1)}" stroke="#ec4899" stroke-width="2" stroke-dasharray="5,3"/>`;
+        svg += `<circle cx="${D.x.toFixed(1)}" cy="${D.y.toFixed(1)}" r="3" fill="#ec4899"/>`;
+        svg += `<text x="${D.x+15}" y="${D.y+10}" font-size="16" font-weight="700" fill="#64748b" text-anchor="middle" dominant-baseline="middle">D</text>`;
+        return { text: `В треугольнике ABC ∠BAC = 48°, AD — биссектриса. Найдите ∠BAD (в градусах).`, answer: 24, unit: '°', svg: svgWrap(svg), solution: `Биссектриса делит угол пополам: ∠BAD = 48°/2 = <b>24°</b>.` };
+      },
+      () => {
+        // Задача 7: AC=32, BM медиана, BM=23 (лишнее), найти AM
+        const A = {x: 80, y: 220}, B = {x: 340, y: 220}, C = {x: 220, y: 70};
+        const M = {x: (A.x+C.x)/2, y: (A.y+C.y)/2};
+        let svg = drawTriangle(A, B, C, { 
+          labels: {A:'A', Adx:-15, Ady:15, B:'B', Bdx:15, Bdy:15, C:'C', Cdx:0, Cdy:-15}
+        });
+        svg += `<line x1="${B.x}" y1="${B.y}" x2="${M.x.toFixed(1)}" y2="${M.y.toFixed(1)}" stroke="#ec4899" stroke-width="2" stroke-dasharray="5,3"/>`;
+        svg += `<circle cx="${M.x.toFixed(1)}" cy="${M.y.toFixed(1)}" r="3" fill="#ec4899"/>`;
+        svg += `<text x="${M.x-15}" y="${M.y+15}" font-size="16" font-weight="700" fill="#64748b" text-anchor="middle" dominant-baseline="middle">M</text>`;
+        return { text: `В треугольнике ABC AC = 32, BM — медиана, BM = 23. Найдите AM.`, answer: 16, unit: '', svg: svgWrap(svg), solution: `Медиана делит сторону пополам: AM = AC/2 = 32/2 = <b>16</b>. (BM = 23 — лишнее данное!)` };
+      },
+      () => {
+        // Задача 8: медиана AK, ∠C=22°, AK=CK, найти ∠BAK
+        const A = {x: 80, y: 220}, B = {x: 340, y: 220}, C = {x: 220, y: 70};
+        const K = {x: (B.x+C.x)/2, y: (B.y+C.y)/2};
+        let svg = drawTriangle(A, B, C, { 
+          labels: {A:'A', Adx:-15, Ady:15, B:'B', Bdx:15, Bdy:15, C:'C', Cdx:0, Cdy:-15}
+        });
+        svg += `<line x1="${A.x}" y1="${A.y}" x2="${K.x.toFixed(1)}" y2="${K.y.toFixed(1)}" stroke="#ec4899" stroke-width="2" stroke-dasharray="5,3"/>`;
+        svg += `<circle cx="${K.x.toFixed(1)}" cy="${K.y.toFixed(1)}" r="3" fill="#ec4899"/>`;
+        svg += `<text x="${K.x+15}" y="${K.y+10}" font-size="16" font-weight="700" fill="#64748b" text-anchor="middle" dominant-baseline="middle">K</text>`;
+        return { text: `В треугольнике ABC проведена медиана AK. Найдите ∠BAK, если ∠C = 22° и AK = CK.`, answer: 68, unit: '°', svg: svgWrap(svg), solution: `AK = CK ⇒ △AKC равнобедренный ⇒ ∠KAC = ∠C = 22°. Медиана = половине стороны ⇒ ∠BAC = 90°. ∠BAK = 90° − 22° = <b>68°</b>.` };
+      },
+      () => {
+        // Задача 9: медиана BM, ∠C=68°, BM=AM=MC, найти ∠A
+        const A = {x: 80, y: 220}, B = {x: 340, y: 220}, C = {x: 220, y: 70};
+        const M = {x: (A.x+C.x)/2, y: (A.y+C.y)/2};
+        let svg = drawTriangle(A, B, C, { 
+          labels: {A:'A', Adx:-15, Ady:15, B:'B', Bdx:15, Bdy:15, C:'C', Cdx:0, Cdy:-15}
+        });
+        svg += `<line x1="${B.x}" y1="${B.y}" x2="${M.x.toFixed(1)}" y2="${M.y.toFixed(1)}" stroke="#ec4899" stroke-width="2" stroke-dasharray="5,3"/>`;
+        svg += `<circle cx="${M.x.toFixed(1)}" cy="${M.y.toFixed(1)}" r="3" fill="#ec4899"/>`;
+        svg += `<text x="${M.x-15}" y="${M.y+15}" font-size="16" font-weight="700" fill="#64748b" text-anchor="middle" dominant-baseline="middle">M</text>`;
+        return { text: `В треугольнике ABC проведена медиана BM. Найдите ∠A, если ∠C = 68° и BM = AM = MC.`, answer: 22, unit: '°', svg: svgWrap(svg), solution: `BM = AM = MC ⇒ медиана = половине стороны ⇒ ∠B = 90°. ∠A = 90° − 68° = <b>22°</b>.` };
+      },
+      () => {
+        // Задача 27: M и N середины AB и BC, AB=66, BC=37, AC=74, найти MN
+        const A = {x: 80, y: 220}, B = {x: 340, y: 220}, C = {x: 220, y: 70};
+        const M = {x: (A.x+B.x)/2, y: (A.y+B.y)/2};
+        const N = {x: (B.x+C.x)/2, y: (B.y+C.y)/2};
+        let svg = drawTriangle(A, B, C, { 
+          labels: {A:'A', Adx:-15, Ady:15, B:'B', Bdx:15, Bdy:15, C:'C', Cdx:0, Cdy:-15}
+        });
+        svg += `<line x1="${M.x.toFixed(1)}" y1="${M.y.toFixed(1)}" x2="${N.x.toFixed(1)}" y2="${N.y.toFixed(1)}" stroke="#ec4899" stroke-width="2.5"/>`;
+        svg += `<circle cx="${M.x.toFixed(1)}" cy="${M.y.toFixed(1)}" r="3" fill="#ec4899"/>`;
+        svg += `<circle cx="${N.x.toFixed(1)}" cy="${N.y.toFixed(1)}" r="3" fill="#ec4899"/>`;
+        svg += `<text x="${M.x}" y="${M.y+20}" font-size="16" font-weight="700" fill="#64748b" text-anchor="middle" dominant-baseline="middle">M</text>`;
+        svg += `<text x="${N.x+15}" y="${N.y}" font-size="16" font-weight="700" fill="#64748b" text-anchor="middle" dominant-baseline="middle">N</text>`;
+        return { text: `Точки M и N — середины сторон AB и BC треугольника ABC соответственно. AB = 66, BC = 37, AC = 74. Найдите MN.`, answer: 37, unit: '', svg: svgWrap(svg), solution: `MN — средняя линия, параллельна AC и равна её половине: MN = AC/2 = 74/2 = <b>37</b>. (AB и BC — лишние данные!)` };
+      }
+    ]
+  },
+  {
+    id: 3, name: 'Правильный треугольник', icon: '⛰️', topic: 'Равнобедренный прямоугольный треугольник',
+    hint: 'В равнобедренном пр. △ медиана/биссектриса/высота к гипотенузе совпадают и равны катет/√2.',
+    tasks: [
+      () => {
+        // Задача 12: равнобедренный пр. △, катет 14, найти высоту к гипотенузе
+        // B в левом нижнем, A сверху (AB вертикальный), C справа (BC горизонтальный), AB=BC
+        const B = {x: 100, y: 220}, A = {x: 100, y: 80}, C = {x: 240, y: 220};
+        // H — середина гипотенузы AC (в равнобедренном пр. △ высота = медиане)
+        const H = {x: (A.x+C.x)/2, y: (A.y+C.y)/2};
+        let svg = drawTriangle(A, B, C, { 
+          labels: {A:'A', Adx:-18, Ady:0, B:'B', Bdx:0, Bdy:20, C:'C', Cdx:18, Cdy:0},
+          rightAngleAt: {vertex: B, p1: A, p2: C}
+        });
+        svg += `<line x1="${B.x}" y1="${B.y}" x2="${H.x.toFixed(1)}" y2="${H.y.toFixed(1)}" stroke="#ec4899" stroke-width="2" stroke-dasharray="5,3"/>`;
+        svg += `<circle cx="${H.x.toFixed(1)}" cy="${H.y.toFixed(1)}" r="3" fill="#ec4899"/>`;
+        svg += `<text x="${H.x+15}" y="${H.y-5}" font-size="16" font-weight="700" fill="#64748b" text-anchor="middle" dominant-baseline="middle">H</text>`;
+        return { text: `Равнобедренный прямоугольный треугольник, катет равен 14. Найдите высоту, проведённую к гипотенузе. (Ответ округлите до сотых)`, answer: round(14/Math.SQRT2, 2), unit: '', svg: svgWrap(svg), solution: `В равнобедренном пр. △ высота к гипотенузе = катет/√2 = 14/√2 = 7√2 ≈ <b>${round(14/Math.SQRT2, 2)}</b>.` };
+      },
+      () => {
+        // Задача 13: катет 16, найти медиану к гипотенузе
+        const B = {x: 100, y: 220}, A = {x: 100, y: 80}, C = {x: 240, y: 220};
+        const M = {x: (A.x+C.x)/2, y: (A.y+C.y)/2};
+        let svg = drawTriangle(A, B, C, { 
+          labels: {A:'A', Adx:-18, Ady:0, B:'B', Bdx:0, Bdy:20, C:'C', Cdx:18, Cdy:0},
+          rightAngleAt: {vertex: B, p1: A, p2: C}
+        });
+        svg += `<line x1="${B.x}" y1="${B.y}" x2="${M.x.toFixed(1)}" y2="${M.y.toFixed(1)}" stroke="#ec4899" stroke-width="2" stroke-dasharray="5,3"/>`;
+        svg += `<circle cx="${M.x.toFixed(1)}" cy="${M.y.toFixed(1)}" r="3" fill="#ec4899"/>`;
+        svg += `<text x="${M.x+15}" y="${M.y-5}" font-size="16" font-weight="700" fill="#64748b" text-anchor="middle" dominant-baseline="middle">M</text>`;
+        return { text: `Равнобедренный прямоугольный треугольник, катет равен 16. Найдите медиану, проведённую к гипотенузе. (Ответ округлите до сотых)`, answer: round(16/Math.SQRT2, 2), unit: '', svg: svgWrap(svg), solution: `Медиана = катет/√2 = 16/√2 = 8√2 ≈ <b>${round(16/Math.SQRT2, 2)}</b>.` };
+      },
+      () => {
+        // Задача 14: катет 12, найти биссектрису к гипотенузе
+        const B = {x: 100, y: 220}, A = {x: 100, y: 80}, C = {x: 240, y: 220};
+        const D = {x: (A.x+C.x)/2, y: (A.y+C.y)/2};
+        let svg = drawTriangle(A, B, C, { 
+          labels: {A:'A', Adx:-18, Ady:0, B:'B', Bdx:0, Bdy:20, C:'C', Cdx:18, Cdy:0},
+          rightAngleAt: {vertex: B, p1: A, p2: C}
+        });
+        svg += `<line x1="${B.x}" y1="${B.y}" x2="${D.x.toFixed(1)}" y2="${D.y.toFixed(1)}" stroke="#ec4899" stroke-width="2" stroke-dasharray="5,3"/>`;
+        svg += `<circle cx="${D.x.toFixed(1)}" cy="${D.y.toFixed(1)}" r="3" fill="#ec4899"/>`;
+        svg += `<text x="${D.x+15}" y="${D.y-5}" font-size="16" font-weight="700" fill="#64748b" text-anchor="middle" dominant-baseline="middle">D</text>`;
+        return { text: `Равнобедренный прямоугольный треугольник, катет равен 12. Найдите биссектрису, проведённую к гипотенузе. (Ответ округлите до сотых)`, answer: round(12/Math.SQRT2, 2), unit: '', svg: svgWrap(svg), solution: `В равнобедренном пр. △ биссектриса к гипотенузе = высоте = медиане = катет/√2 = 12/√2 = 6√2 ≈ <b>${round(12/Math.SQRT2, 2)}</b>.` };
+      },
+      () => {
+        // Задача 15: катет 11, найти медиану к гипотенузе
+        const B = {x: 100, y: 220}, A = {x: 100, y: 80}, C = {x: 240, y: 220};
+        const M = {x: (A.x+C.x)/2, y: (A.y+C.y)/2};
+        let svg = drawTriangle(A, B, C, { 
+          labels: {A:'A', Adx:-18, Ady:0, B:'B', Bdx:0, Bdy:20, C:'C', Cdx:18, Cdy:0},
+          rightAngleAt: {vertex: B, p1: A, p2: C}
+        });
+        svg += `<line x1="${B.x}" y1="${B.y}" x2="${M.x.toFixed(1)}" y2="${M.y.toFixed(1)}" stroke="#ec4899" stroke-width="2" stroke-dasharray="5,3"/>`;
+        svg += `<circle cx="${M.x.toFixed(1)}" cy="${M.y.toFixed(1)}" r="3" fill="#ec4899"/>`;
+        svg += `<text x="${M.x+15}" y="${M.y-5}" font-size="16" font-weight="700" fill="#64748b" text-anchor="middle" dominant-baseline="middle">M</text>`;
+        return { text: `Равнобедренный прямоугольный треугольник, катет равен 11. Найдите медиану, проведённую к гипотенузе. (Ответ округлите до сотых)`, answer: round(11/Math.SQRT2, 2), unit: '', svg: svgWrap(svg), solution: `Медиана = катет/√2 = 11/√2 = 11√2/2 ≈ <b>${round(11/Math.SQRT2, 2)}</b>.` };
+      },
+      () => {
+        // Задача 16: катет 13, найти медиану к гипотенузе
+        const B = {x: 100, y: 220}, A = {x: 100, y: 80}, C = {x: 240, y: 220};
+        const M = {x: (A.x+C.x)/2, y: (A.y+C.y)/2};
+        let svg = drawTriangle(A, B, C, { 
+          labels: {A:'A', Adx:-18, Ady:0, B:'B', Bdx:0, Bdy:20, C:'C', Cdx:18, Cdy:0},
+          rightAngleAt: {vertex: B, p1: A, p2: C}
+        });
+        svg += `<line x1="${B.x}" y1="${B.y}" x2="${M.x.toFixed(1)}" y2="${M.y.toFixed(1)}" stroke="#ec4899" stroke-width="2" stroke-dasharray="5,3"/>`;
+        svg += `<circle cx="${M.x.toFixed(1)}" cy="${M.y.toFixed(1)}" r="3" fill="#ec4899"/>`;
+        svg += `<text x="${M.x+15}" y="${M.y-5}" font-size="16" font-weight="700" fill="#64748b" text-anchor="middle" dominant-baseline="middle">M</text>`;
+        return { text: `Равнобедренный прямоугольный треугольник, катет равен 13. Найдите медиану, проведённую к гипотенузе. (Ответ округлите до сотых)`, answer: round(13/Math.SQRT2, 2), unit: '', svg: svgWrap(svg), solution: `Медиана = катет/√2 = 13/√2 = 13√2/2 ≈ <b>${round(13/Math.SQRT2, 2)}</b>.` };
+      },
+      () => {
+        // Задача 17: катет 13, найти биссектрису к гипотенузе
+        const B = {x: 100, y: 220}, A = {x: 100, y: 80}, C = {x: 240, y: 220};
+        const D = {x: (A.x+C.x)/2, y: (A.y+C.y)/2};
+        let svg = drawTriangle(A, B, C, { 
+          labels: {A:'A', Adx:-18, Ady:0, B:'B', Bdx:0, Bdy:20, C:'C', Cdx:18, Cdy:0},
+          rightAngleAt: {vertex: B, p1: A, p2: C}
+        });
+        svg += `<line x1="${B.x}" y1="${B.y}" x2="${D.x.toFixed(1)}" y2="${D.y.toFixed(1)}" stroke="#ec4899" stroke-width="2" stroke-dasharray="5,3"/>`;
+        svg += `<circle cx="${D.x.toFixed(1)}" cy="${D.y.toFixed(1)}" r="3" fill="#ec4899"/>`;
+        svg += `<text x="${D.x+15}" y="${D.y-5}" font-size="16" font-weight="700" fill="#64748b" text-anchor="middle" dominant-baseline="middle">D</text>`;
+        return { text: `Равнобедренный прямоугольный треугольник, катет равен 13. Найдите биссектрису, проведённую к гипотенузе. (Ответ округлите до сотых)`, answer: round(13/Math.SQRT2, 2), unit: '', svg: svgWrap(svg), solution: `Биссектриса = катет/√2 = 13/√2 = 13√2/2 ≈ <b>${round(13/Math.SQRT2, 2)}</b>.` };
+      }
+    ]
+  },
+  {
+    id: 4, name: 'Прямоугольный треугольник', icon: '📊', topic: 'Теорема Пифагора',
+    hint: 'Теорема Пифагора: c² = a² + b², где c — гипотенуза.',
+    tasks: [
+      () => {
+        // Задача 10: катеты 16 и 30, найти гипотенузу
+        // B в левом нижнем, A сверху (AB=16), C справа (BC=30)
+        const B = {x: 100, y: 220}, A = {x: 100, y: 100}, C = {x: 340, y: 220};
+        const svg = svgWrap(drawTriangle(A, B, C, {
+          labels: {A:'A', Adx:-18, Ady:0, B:'B', Bdx:0, Bdy:20, C:'C', Cdx:18, Cdy:0},
+          rightAngleAt: {vertex: B, p1: A, p2: C}
+        }));
+        return { text: `Катеты прямоугольного треугольника равны 16 и 30. Найдите гипотенузу.`, answer: 34, unit: '', svg, solution: `c = √(16² + 30²) = √(256 + 900) = √1156 = <b>34</b>.` };
+      },
+      () => {
+        // Задача 11: гипотенуза 41, катет 9, найти второй катет
+        const B = {x: 100, y: 220}, A = {x: 100, y: 100}, C = {x: 340, y: 220};
+        const svg = svgWrap(drawTriangle(A, B, C, {
+          labels: {A:'A', Adx:-18, Ady:0, B:'B', Bdx:0, Bdy:20, C:'C', Cdx:18, Cdy:0},
+          rightAngleAt: {vertex: B, p1: A, p2: C}
+        }));
+        return { text: `В прямоугольном треугольнике гипотенуза равна 41, один из катетов равен 9. Найдите второй катет.`, answer: 40, unit: '', svg, solution: `a = √(41² − 9²) = √(1681 − 81) = √1600 = <b>40</b>.` };
+      }
+    ]
+  },
+  {
+    id: 5, name: 'Тригонометрия', icon: '📈', topic: 'sin, cos, tg',
+    hint: 'sin = противолежащий/гипотенуза, cos = прилежащий/гипотенуза, tg = противолежащий/прилежащий.',
+    tasks: [
+      () => {
+        // Задача 18: ∠C=90°, AC=11, AB=20, найти sin B
+        // C в левом нижнем, A сверху (AC вертикальный), B справа (BC горизонтальный)
+        const C = {x: 100, y: 220}, A = {x: 100, y: 100}, B = {x: 340, y: 220};
+        const svg = svgWrap(drawTriangle(A, B, C, {
+          labels: {A:'A', Adx:-18, Ady:0, B:'B', Bdx:18, Bdy:0, C:'C', Cdx:0, Cdy:20},
+          rightAngleAt: {vertex: C, p1: A, p2: B}
+        }));
+        return { text: `В треугольнике ABC ∠C = 90°, AC = 11, AB = 20. Найдите sin B.`, answer: 0.55, unit: '', svg, solution: `sin B = AC/AB = 11/20 = <b>0.55</b>.` };
+      },
+      () => {
+        // Задача 19: ∠C=90°, BC=8, AB=10, найти cos B
+        const C = {x: 100, y: 220}, A = {x: 100, y: 100}, B = {x: 340, y: 220};
+        const svg = svgWrap(drawTriangle(A, B, C, {
+          labels: {A:'A', Adx:-18, Ady:0, B:'B', Bdx:18, Bdy:0, C:'C', Cdx:0, Cdy:20},
+          rightAngleAt: {vertex: C, p1: A, p2: B}
+        }));
+        return { text: `В треугольнике ABC ∠C = 90°, BC = 8, AB = 10. Найдите cos B.`, answer: 0.8, unit: '', svg, solution: `cos B = BC/AB = 8/10 = <b>0.8</b>.` };
+      },
+      () => {
+        // Задача 20: ∠C=90°, BC=15, AC=3, найти tg B
+        const C = {x: 100, y: 220}, A = {x: 100, y: 100}, B = {x: 340, y: 220};
+        const svg = svgWrap(drawTriangle(A, B, C, {
+          labels: {A:'A', Adx:-18, Ady:0, B:'B', Bdx:18, Bdy:0, C:'C', Cdx:0, Cdy:20},
+          rightAngleAt: {vertex: C, p1: A, p2: B}
+        }));
+        return { text: `В треугольнике ABC ∠C = 90°, BC = 15, AC = 3. Найдите tg B.`, answer: 0.2, unit: '', svg, solution: `tg B = AC/BC = 3/15 = <b>0.2</b>.` };
+      },
+      () => {
+        // Задача 21: sin B=4/9, AB=18, найти AC
+        const C = {x: 100, y: 220}, A = {x: 100, y: 100}, B = {x: 340, y: 220};
+        const svg = svgWrap(drawTriangle(A, B, C, {
+          labels: {A:'A', Adx:-18, Ady:0, B:'B', Bdx:18, Bdy:0, C:'C', Cdx:0, Cdy:20},
+          rightAngleAt: {vertex: C, p1: A, p2: B}
+        }));
+        return { text: `В треугольнике ABC ∠C = 90°, sin B = 4/9, AB = 18. Найдите AC.`, answer: 8, unit: '', svg, solution: `sin B = AC/AB ⇒ AC = AB·sin B = 18·(4/9) = <b>8</b>.` };
+      },
+      () => {
+        // Задача 22: cos B=5/6, AB=18, найти BC
+        const C = {x: 100, y: 220}, A = {x: 100, y: 100}, B = {x: 340, y: 220};
+        const svg = svgWrap(drawTriangle(A, B, C, {
+          labels: {A:'A', Adx:-18, Ady:0, B:'B', Bdx:18, Bdy:0, C:'C', Cdx:0, Cdy:20},
+          rightAngleAt: {vertex: C, p1: A, p2: B}
+        }));
+        return { text: `В треугольнике ABC ∠C = 90°, cos B = 5/6, AB = 18. Найдите BC.`, answer: 15, unit: '', svg, solution: `cos B = BC/AB ⇒ BC = AB·cos B = 18·(5/6) = <b>15</b>.` };
+      },
+      () => {
+        // Задача 23: tg B=11/8, BC=24, найти AC
+        const C = {x: 100, y: 220}, A = {x: 100, y: 100}, B = {x: 340, y: 220};
+        const svg = svgWrap(drawTriangle(A, B, C, {
+          labels: {A:'A', Adx:-18, Ady:0, B:'B', Bdx:18, Bdy:0, C:'C', Cdx:0, Cdy:20},
+          rightAngleAt: {vertex: C, p1: A, p2: B}
+        }));
+        return { text: `В треугольнике ABC ∠C = 90°, tg B = 11/8, BC = 24. Найдите AC.`, answer: 33, unit: '', svg, solution: `tg B = AC/BC ⇒ AC = BC·tg B = 24·(11/8) = 3·11 = <b>33</b>.` };
+      }
+    ]
+  },
+  {
+    id: 6, name: 'Площадь', icon: '📐', topic: 'Площадь треугольника',
+    hint: 'S = ½·a·h или S = ½·a·b·sin C. В пр. △: S = ½·катет₁·катет₂.',
+    tasks: [
+      () => {
+        // Задача 24: катеты 4 и 10, найти площадь
+        const B = {x: 100, y: 220}, A = {x: 100, y: 100}, C = {x: 340, y: 220};
+        const svg = svgWrap(drawTriangle(A, B, C, {
+          labels: {A:'A', Adx:-18, Ady:0, B:'B', Bdx:0, Bdy:20, C:'C', Cdx:18, Cdy:0},
+          rightAngleAt: {vertex: B, p1: A, p2: C}
+        }));
+        return { text: `Катеты прямоугольного треугольника равны 4 и 10. Найдите площадь треугольника.`, answer: 20, unit: '', svg, solution: `S = ½·4·10 = <b>20</b>.` };
+      },
+      () => {
+        // Задача 25: сторона 12, высота 33, найти площадь
+        const A = {x: 80, y: 220}, B = {x: 340, y: 220}, C = {x: 220, y: 70};
+        const H = {x: 220, y: 220};
+        let svg = drawTriangle(A, B, C, { 
+          labels: {A:'A', Adx:-15, Ady:15, B:'B', Bdx:15, Bdy:15, C:'C', Cdx:0, Cdy:-15}
+        });
+        svg += `<line x1="${C.x}" y1="${C.y}" x2="${H.x}" y2="${H.y}" stroke="#ec4899" stroke-width="2" stroke-dasharray="5,3"/>`;
+        svg += `<circle cx="${H.x}" cy="${H.y}" r="3" fill="#ec4899"/>`;
+        svg += `<text x="${H.x}" y="${H.y+20}" font-size="16" font-weight="700" fill="#64748b" text-anchor="middle" dominant-baseline="middle">H</text>`;
+        return { text: `Сторона треугольника равна 12, а высота, проведённая к этой стороне, равна 33. Найдите площадь треугольника.`, answer: 198, unit: '', svg: svgWrap(svg), solution: `S = ½·12·33 = 6·33 = <b>198</b>.` };
+      },
+      () => {
+        // Задача 26: AB=20, BC=7, sin∠ABC=2/5, найти площадь
+        const A = {x: 80, y: 220}, B = {x: 340, y: 220}, C = {x: 220, y: 70};
+        const svg = svgWrap(drawTriangle(A, B, C, { 
+          labels: {A:'A', Adx:-15, Ady:15, B:'B', Bdx:15, Bdy:15, C:'C', Cdx:0, Cdy:-15}
+        }));
+        return { text: `В треугольнике ABC AB = 20, BC = 7, sin∠ABC = 2/5. Найдите площадь треугольника ABC.`, answer: 28, unit: '', svg, solution: `S = ½·AB·BC·sin B = ½·20·7·(2/5) = 10·7·(2/5) = <b>28</b>.` };
+      }
+    ]
+  }
+];
+
+const rand = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+const round = (n, d = 2) => Math.round(n * 10**d) / 10**d;
+
+function showScreen(id) {
+  ['startScreen', 'levelSelectScreen', 'gameScreen', 'levelCompleteScreen', 'gameOverScreen', 'victoryScreen'].forEach(s => {
+    document.getElementById(s).classList.add('hidden-screen');
+  });
+  document.getElementById(id).classList.remove('hidden-screen');
+}
+
+function startGame() {
+  state.playerName = document.getElementById('playerName').value.trim() || 'Герой';
+  state.currentLevel = 1;
+  state.lives = 3;
+  state.stars = 0;
+  state.score = 0;
+  state.levelStars = new Array(6).fill(0);
+  state.completedLevels = new Set();
+  state.unlockedLevels = 1;
+  showLevelSelect();
+}
+
+function restartGame() { showScreen('startScreen'); }
+
+function showLevelSelect() {
+  showScreen('levelSelectScreen');
+  document.getElementById('lsLives').textContent = state.lives;
+  document.getElementById('lsStars').textContent = state.stars;
+  document.getElementById('lsScore').textContent = state.score;
+  
+  const grid = document.getElementById('levelsGrid');
+  grid.innerHTML = '';
+  
+  levels.forEach((lvl, idx) => {
+    const levelNum = idx + 1;
+    const isUnlocked = levelNum <= state.unlockedLevels;
+    const isCompleted = state.completedLevels.has(levelNum);
+    const isCurrent = levelNum === state.unlockedLevels && !isCompleted;
+    
+    const card = document.createElement('div');
+    card.className = `level-card rounded-2xl p-4 border-2 cursor-pointer ${
+      isCompleted ? 'completed' : isCurrent ? 'current' : isUnlocked ? 'bg-white/10 border-white/20 hover:bg-white/20' : 'locked bg-white/5 border-white/10'
+    }`;
+    
+    const starsHtml = isCompleted ? 
+      '⭐'.repeat(state.levelStars[levelNum-1] || 0) + '☆'.repeat(3 - (state.levelStars[levelNum-1] || 0)) : 
+      isUnlocked ? '☆☆☆' : '🔒';
+    
+    card.innerHTML = `<div class="text-3xl mb-2">${lvl.icon}</div><div class="text-xs text-indigo-200 mb-1">Уровень ${levelNum}</div><div class="font-bold text-sm mb-2">${lvl.name}</div><div class="text-xs">${starsHtml}</div>`;
+    
+    if (isUnlocked) card.onclick = () => startLevel(levelNum);
+    grid.appendChild(card);
+  });
+}
+
+function startLevel(levelNum) {
+  state.currentLevel = levelNum;
+  state.currentTask = 0;
+  state.tasksSolvedInLevel = 0;
+  state.tasksCorrectInLevel = 0;
+  state.mistakesInLevel = 0;
+  state.lives = 3;
+  showGameScreen();
+}
+
+function showGameScreen() {
+  showScreen('gameScreen');
+  const level = levels[state.currentLevel - 1];
+  state.totalTasksInLevel = level.tasks.length;
+  document.getElementById('levelNum').textContent = state.currentLevel;
+  document.getElementById('gameStars').textContent = state.stars;
+  updateLivesDisplay();
+  updateLevelProgress();
+  loadTask();
+}
+
+function updateLivesDisplay() {
+  const container = document.getElementById('livesDisplay');
+  container.innerHTML = '';
+  for (let i = 0; i < 3; i++) {
+    const heart = document.createElement('span');
+    heart.className = 'heart text-xl';
+    heart.textContent = i < state.lives ? '❤️' : '🖤';
+    if (i < state.lives) heart.classList.add('pulse-heart');
+    container.appendChild(heart);
+  }
+}
+
+function updateLevelProgress() {
+  const pct = (state.tasksSolvedInLevel / state.totalTasksInLevel) * 100;
+  document.getElementById('levelProgress').style.width = pct + '%';
+}
+
+function loadTask() {
+  const level = levels[state.currentLevel - 1];
+  const taskGen = level.tasks[state.currentTask];
+  state.currentTaskData = taskGen();
+  state.answered = false;
+  state.wrongAttempts = 0;
+  
+  document.getElementById('taskNum').textContent = `Задача ${state.currentTask + 1}/${state.totalTasksInLevel}`;
+  document.getElementById('taskTopic').textContent = level.topic;
+  document.getElementById('taskText').innerHTML = state.currentTaskData.text;
+  document.getElementById('answerUnit').textContent = state.currentTaskData.unit || '';
+  document.getElementById('answerInput').value = '';
+  document.getElementById('answerInput').classList.remove('correct-input', 'wrong-input');
+  document.getElementById('answerInput').disabled = false;
+  document.getElementById('checkBtn').disabled = false;
+  document.getElementById('checkBtn').textContent = '✓ Проверить';
+  document.getElementById('feedback').classList.add('hidden');
+  document.getElementById('hintPanel').classList.add('hidden');
+  document.getElementById('hintText').textContent = level.hint;
+  document.getElementById('svgContainer').innerHTML = state.currentTaskData.svg || '';
+  
+  const taskContainer = document.getElementById('taskContainer');
+  taskContainer.classList.remove('slide-in');
+  void taskContainer.offsetWidth;
+  taskContainer.classList.add('slide-in');
+  
+  document.getElementById('answerInput').focus();
+}
+
+function toggleHint() {
+  document.getElementById('hintPanel').classList.toggle('hidden');
+}
+
+function checkAnswer() {
+  if (state.answered) return;
+  
+  const input = document.getElementById('answerInput').value.trim().replace(',', '.');
+  const userAnswer = parseFloat(input);
+  const task = state.currentTaskData;
+  
+  if (isNaN(userAnswer)) {
+    showFeedback('⚠️ Введите число', 'warning');
+    return;
+  }
+  
+  const isCorrect = Math.abs(userAnswer - task.answer) < 0.01;
+  
+  if (isCorrect) {
+    state.answered = true;
+    state.tasksSolvedInLevel++;
+    state.tasksCorrectInLevel++;
+    state.score += 100;
+    state.stars++;
+    showFeedback(`✅ Верно! +100 очков`, 'success');
+    document.getElementById('answerInput').classList.add('correct-input');
+    document.getElementById('answerInput').disabled = true;
+    document.getElementById('checkBtn').disabled = true;
+    
+    updateLevelProgress();
+    document.getElementById('gameStars').textContent = state.stars;
+    
+    setTimeout(() => {
+      state.currentTask++;
+      if (state.currentTask >= state.totalTasksInLevel) {
+        completeLevel();
+      } else {
+        loadTask();
+      }
+    }, 1500);
+  } else {
+    state.wrongAttempts++;
+    state.mistakesInLevel++;
+    state.lives--;
+    
+    updateLivesDisplay();
+    
+    const hearts = document.querySelectorAll('.heart');
+    if (hearts[state.lives]) hearts[state.lives].classList.add('heart-break');
+    
+    if (state.lives <= 0) {
+      state.answered = true;
+      showFeedback(`❌ Неверно. Правильный ответ: ${round(task.answer, 2)}${task.unit || ''}<br><b>Решение:</b> ${task.solution}<br><br>💔 Жизни закончились!`, 'error');
+      document.getElementById('answerInput').classList.add('wrong-input');
+      document.getElementById('answerInput').disabled = true;
+      document.getElementById('checkBtn').disabled = true;
+      document.getElementById('taskContainer').classList.add('shake');
+      setTimeout(() => {
+        document.getElementById('taskContainer').classList.remove('shake');
+        setTimeout(showGameOver, 1500);
+      }, 500);
+      return;
+    }
+    
+    showFeedback(`❌ Неверно! Осталось жизней: ${state.lives}. Попробуй ещё раз!<br><b>Подсказка:</b> ${task.solution}`, 'error');
+    document.getElementById('answerInput').classList.add('wrong-input');
+    document.getElementById('taskContainer').classList.add('shake');
+    setTimeout(() => {
+      document.getElementById('answerInput').classList.remove('wrong-input');
+      document.getElementById('taskContainer').classList.remove('shake');
+      document.getElementById('answerInput').value = '';
+      document.getElementById('answerInput').focus();
+    }, 600);
+  }
+}
+
+function skipTask() {
+  if (state.answered) return;
+  state.lives--;
+  state.tasksSolvedInLevel++;
+  updateLivesDisplay();
+  if (state.lives <= 0) { showGameOver(); return; }
+  state.currentTask++;
+  if (state.currentTask >= state.totalTasksInLevel) completeLevel();
+  else loadTask();
+}
+
+function showFeedback(msg, type) {
+  const fb = document.getElementById('feedback');
+  fb.classList.remove('hidden');
+  const colors = {
+    success: 'bg-emerald-50 border-emerald-200 text-emerald-800',
+    error: 'bg-rose-50 border-rose-200 text-rose-800',
+    warning: 'bg-amber-50 border-amber-200 text-amber-800'
+  };
+  fb.innerHTML = `<div class="${colors[type]} border rounded-2xl p-4 pop-in">${msg}</div>`;
+}
+
+function completeLevel() {
+  const levelStars = state.mistakesInLevel === 0 ? 3 : state.mistakesInLevel <= 2 ? 2 : 1;
+  state.levelStars[state.currentLevel - 1] = Math.max(state.levelStars[state.currentLevel - 1], levelStars);
+  state.completedLevels.add(state.currentLevel);
+  if (state.currentLevel + 1 > state.unlockedLevels) state.unlockedLevels = Math.min(6, state.currentLevel + 1);
+  if (levelStars === 3) state.score += 200;
+  showLevelComplete(levelStars);
+}
+
+function showLevelComplete(stars) {
+  showScreen('levelCompleteScreen');
+  document.getElementById('levelCompleteText').textContent = `Уровень "${levels[state.currentLevel-1].name}" пройден!`;
+  document.getElementById('lcSolved').textContent = state.tasksSolvedInLevel;
+  document.getElementById('lcCorrect').textContent = state.tasksCorrectInLevel;
+  document.getElementById('lcScore').textContent = state.score;
+  
+  const starsDiv = document.getElementById('levelStars');
+  starsDiv.innerHTML = '';
+  for (let i = 0; i < 3; i++) {
+    const s = document.createElement('span');
+    s.className = 'text-5xl ' + (i < stars ? 'star pop-in' : 'star-empty');
+    s.textContent = '⭐';
+    s.style.animationDelay = (i * 0.2) + 's';
+    starsDiv.appendChild(s);
+  }
+  if (stars === 3) launchConfetti();
+}
+
+function nextLevel() {
+  if (state.currentLevel >= 6) { showVictory(); return; }
+  state.lives = 3;
+  startLevel(state.currentLevel + 1);
+}
+
+function retryLevel() { state.lives = 3; startLevel(state.currentLevel); }
+function backToLevels() { showLevelSelect(); }
+
+function showGameOver() {
+  showScreen('gameOverScreen');
+  document.getElementById('goLevel').textContent = state.currentLevel;
+  document.getElementById('goScore').textContent = state.score;
+  document.getElementById('gameOverText').textContent = `${state.playerName}, ты сражался храбро! Попробуй ещё раз.`;
+}
+
+function showVictory() {
+  showScreen('victoryScreen');
+  const totalStars = state.levelStars.reduce((a, b) => a + b, 0);
+  document.getElementById('victoryText').textContent = `Поздравляем, ${state.playerName}! Ты прошёл все 6 уровней!`;
+  document.getElementById('finalScore').textContent = state.score;
+  document.getElementById('finalLives').textContent = state.lives;
+  const starsDiv = document.getElementById('finalStars');
+  starsDiv.innerHTML = '';
+  for (let i = 0; i < totalStars; i++) {
+    const s = document.createElement('span');
+    s.className = 'star pop-in';
+    s.textContent = '⭐';
+    s.style.animationDelay = (i * 0.05) + 's';
+    starsDiv.appendChild(s);
+  }
+  launchConfetti();
+  setTimeout(launchConfetti, 1000);
+  setTimeout(launchConfetti, 2000);
+}
+
+function launchConfetti() {
+  const colors = ['#fbbf24', '#ec4899', '#8b5cf6', '#10b981', '#3b82f6', '#ef4444'];
+  for (let i = 0; i < 30; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = Math.random() * 100 + 'vw';
+    piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.animationDuration = (2 + Math.random() * 2) + 's';
+    piece.style.animationDelay = Math.random() * 0.5 + 's';
+    document.body.appendChild(piece);
+    setTimeout(() => piece.remove(), 4000);
+  }
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !document.getElementById('gameScreen').classList.contains('hidden-screen')) checkAnswer();
+});
+</script>
 </body>
 </html>
-```
